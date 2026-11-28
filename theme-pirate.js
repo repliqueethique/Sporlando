@@ -11,8 +11,8 @@
 var PIRATE_ANIME = true;   /* false = plus aucun mouvement (décors fixes) */
 
 /* quelle scène pour quelle page */
-var SCENE_PAR_PAGE = { accueil: 'pont', seance: 'pont', etirement: 'pont', nutrition: 'tortuga', bibliotheque: 'caverne', historique: 'galion' };
-var INDEX_PAGE = { accueil: 0, etirement: 0, seance: 1, nutrition: 2, bibliotheque: 3, historique: 4 };
+var SCENE_PAR_PAGE = { accueil: 'pont', seance: 'pont', etirement: 'pont', etat: 'pont', nutrition: 'tortuga', bibliotheque: 'caverne', historique: 'galion' };
+var INDEX_PAGE = { accueil: 0, etirement: 0, seance: 1, etat: 2, nutrition: 3, bibliotheque: 4, historique: 5 };
 var DECALAGE_PAGE_PX = 24;      /* décalage horizontal du décor par onglet */
 var VITESSE_SCROLL = 0.5;       /* 0 = décor immobile, 1 = suit le contenu */
 var PERIODE_TEXTURE = 240;      /* taille des motifs (ne pas changer) */
