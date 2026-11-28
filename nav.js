@@ -1,7 +1,7 @@
 (function () {
 'use strict';
 
-var ORDRE = ['accueil', 'seance', 'nutrition', 'bibliotheque', 'historique'];
+var ORDRE = ['accueil', 'seance', 'etat', 'nutrition', 'bibliotheque', 'historique'];
 var CLASSES_PAGE = ['page-entre-avant', 'page-entre-arriere', 'page-entre-fondu'];
 
 var nav = document.getElementById('nav-bas');

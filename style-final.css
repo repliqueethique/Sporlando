@@ -664,7 +664,7 @@
 .rer-bouton-actif { color: #0B1114; }
 
 /* ===== PAGE SÉANCE ===== */
-#seance-zone-inactive .carte { padding: 16px; }
+#seance-zone-inactive .carte, #page-etat .carte { padding: 16px; }
 .seance-liste-etir { margin-top: 8px; }
 .seance-etir .hist-date-j { font-size: 22px; }
 
@@ -979,3 +979,7 @@
 /* thèmes aux coins coupés : on éloigne le dernier bouton du coin */
 :root[data-theme="hivernal"] .todo-barre,
 :root[data-theme="effroi"] .todo-barre { padding-right: 24px; }
+
+/* Accueil : 4 tuiles en grille 2 × 2 */
+.accueil-tuiles { flex-wrap: wrap; }
+.accueil-tuile { flex: 1 1 calc(50% - 10px); margin-bottom: 10px; }

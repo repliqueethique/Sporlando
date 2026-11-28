@@ -76,6 +76,11 @@
     <div id="zone-banniere-rappels"></div>
     <div id="zone-carte-seance-jour"></div>
     <div class="accueil-tuiles">
+      <div class="accueil-tuile" data-action="aller-page" data-page="etat">
+        <div class="accueil-tuile-icone"><img src="images/etat.png" alt="État"></div>
+        <h2 class="titre-affichage">État</h2>
+        <p class="texte-att" id="tuile-etat-sous">Ressenti du jour</p>
+      </div>
       <div class="accueil-tuile" data-action="aller-page" data-page="nutrition">
         <div class="accueil-tuile-icone"><img src="images/nutrition.png" alt="Nutrition"></div>
         <h2 class="titre-affichage">Nutrition</h2>
@@ -121,7 +126,33 @@
           </li>
         </ul>
       </div>
+    </div>
 
+    <div id="seance-zone-active" style="display:none;">
+      <div class="seance-sticky-haut">
+        <div class="sx-entete" id="seance-entete-active">
+          <div class="sx-entete-haut">
+            <div class="seance-boutons-haut">
+              <button type="button" id="btn-voix" class="btn-voix" data-action="basculer-voix" title="Commande vocale">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+              </button>
+              <button class="btn-annuler-seance" data-action="annuler-seance" title="Annuler la séance">✕</button>
+            </div>
+            <div class="sx-entete-centre">
+              <h2 class="titre-affichage sx-nom" id="seance-active-nom">-</h2>
+              <div class="chrono texte-degrade sx-chrono" id="seance-chrono">00:00</div>
+            </div>
+            <button class="sx-btn-fin" data-action="terminer-seance">Fin</button>
+          </div>
+          <div class="sx-ligne-progression">
+            <div class="sx-progression"><div class="sx-progression-remplie" id="seance-progression-remplie"></div></div>
+            <span class="sx-compteur donnee-num" id="seance-compteur">0 / 0 séries</span>
+          </div>
+        </div>
+        <div id="seance-zone-cdr"></div>
+      </div>
+      <div id="seance-liste-exercices"></div>
+    </div>
       <div class="carte ressenti-carte">
         <h2 class="carte-titre">Ressenti du jour</h2>
 
@@ -162,34 +193,6 @@
           <button type="button" class="booleen-emoji-btn" data-action="basculer-booleen-ressenti" data-champ="insomnie" data-actif="false" data-label="Insomnie"><span class="booleen-emoji">😶</span></button>
         </div>
       </div>
-
-    </div>
-
-    <div id="seance-zone-active" style="display:none;">
-      <div class="seance-sticky-haut">
-        <div class="sx-entete" id="seance-entete-active">
-          <div class="sx-entete-haut">
-            <div class="seance-boutons-haut">
-              <button type="button" id="btn-voix" class="btn-voix" data-action="basculer-voix" title="Commande vocale">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
-              </button>
-              <button class="btn-annuler-seance" data-action="annuler-seance" title="Annuler la séance">✕</button>
-            </div>
-            <div class="sx-entete-centre">
-              <h2 class="titre-affichage sx-nom" id="seance-active-nom">-</h2>
-              <div class="chrono texte-degrade sx-chrono" id="seance-chrono">00:00</div>
-            </div>
-            <button class="sx-btn-fin" data-action="terminer-seance">Fin</button>
-          </div>
-          <div class="sx-ligne-progression">
-            <div class="sx-progression"><div class="sx-progression-remplie" id="seance-progression-remplie"></div></div>
-            <span class="sx-compteur donnee-num" id="seance-compteur">0 / 0 séries</span>
-          </div>
-        </div>
-        <div id="seance-zone-cdr"></div>
-      </div>
-      <div id="seance-liste-exercices"></div>
-    </div>
   </section>
 
   <!-- ============================================================
@@ -435,6 +438,10 @@
     <button class="nav-onglet" data-action="aller-page" data-page="seance">
       <span class="nav-icone"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></span>
       <span class="nav-libelle">Séance</span>
+    </button>
+    <button class="nav-onglet" data-action="aller-page" data-page="etat">
+      <span class="nav-icone"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.5 2.5 2.2 4 2.2s3-.7 4-2.2"/><path d="M9 9.5v.01M15 9.5v.01"/></svg></span>
+      <span class="nav-libelle">État</span>
     </button>
     <button class="nav-onglet" data-action="aller-page" data-page="nutrition">
       <span class="nav-icone"><svg viewBox="0 0 24 24"><path d="M12 7c-2-2-6-1.5-6 3 0 4 2.5 9 6 9s6-5 6-9c0-4.5-4-5-6-3z"/><path d="M12 7c0-2 1-3.5 3-4"/></svg></span>

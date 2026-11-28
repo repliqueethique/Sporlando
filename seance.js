@@ -620,7 +620,6 @@ function rendreSeance() {
     document.getElementById('seance-zone-inactive').style.display = 'block';
     document.getElementById('seance-zone-active').style.display = 'none';
     if (chronoIntervalle) { window.clearInterval(chronoIntervalle); chronoIntervalle = null; }
-    rendreRessentiJour();
     rendrePrevuAujourdHui();
     rendreDemarrageLibre();
     return;

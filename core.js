@@ -346,6 +346,11 @@ var pageCourante = 'accueil';
 function rendreTuilesAccueil() {
   var aujourdHui = formaterDateISO(new Date());
   var el;
+  el = document.getElementById('tuile-etat-sous');
+  if (el) {
+    var noteAuj = !!etat.ressentiQuotidien[obtenirDateJourReference()];
+    el.innerHTML = noteAuj ? 'Noté aujourd\'hui' : 'À renseigner';
+  }
 
   /* Nutrition : protéines restantes pour atteindre l'objectif du jour, avec une petite jauge */
   el = document.getElementById('tuile-nutrition-sous');
@@ -403,6 +408,7 @@ function allerVersPage(nomPage) {
     rendreTuilesAccueil();
   }
   if (nomPage === 'seance') { rendreSeance(); }
+  if (nomPage === 'etat') { rendreRessentiJour(); }
   if (nomPage === 'nutrition') { rendreNutrition(); }
   if (nomPage === 'bibliotheque') { rendreExercices(); rendreSeancesBib(); rendreProgrammesBib(); rendreAliments(); rendrePlats(); }
   if (nomPage === 'historique') {
@@ -435,13 +441,8 @@ function afficherBanniereRappels(rappelsDus) {
 }
 
 function allerVersRessentiJour() {
-  allerVersPage('seance');
-  // Si tu as un onglet/section dédiée dans la page séance, remplace 'ressenti' par le bon sélecteur.
-  var section = document.getElementById('seance-zone-inactive');
-  if (section) { section.scrollIntoView({ behavior: 'smooth' }); }
-  // Focus optionnel sur le premier champ
-  var champ = document.getElementById('champ-ressenti-sommeil');
-  if (champ) { champ.focus(); }
+  allerVersPage('etat');
+  window.scrollTo(0, 0);
 }
 
 

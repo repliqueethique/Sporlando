@@ -20,8 +20,8 @@ var NOEL_DENSITE = 1;             /* 0.5 = deux fois moins de scintillements (ap
 var NOEL_REFLETS = true;          /* reflets de lumière qui passent sur les cartes */
 var REFLET_PAUSE = [4500, 8500];  /* ms de calme entre deux passages */
 
-var SCENE_PAR_PAGE = { accueil: 'papier', etirement: 'papier', seance: 'atelier', nutrition: 'sucrerie', bibliotheque: 'liste', historique: 'brique' };
-var INDEX_PAGE = { accueil: 0, etirement: 0, seance: 1, nutrition: 2, bibliotheque: 3, historique: 4 };
+var SCENE_PAR_PAGE = { accueil: 'papier', etirement: 'papier', seance: 'atelier', etat: 'papier', nutrition: 'sucrerie', bibliotheque: 'liste', historique: 'brique' };
+var INDEX_PAGE = { accueil: 0, etirement: 0, seance: 1, etat: 2, nutrition: 3, bibliotheque: 4, historique: 5 };
 var DECALAGE_PAGE_PX = 24;
 var VITESSE_SCROLL = 0.5;
 var PERIODE_TEXTURE = 240;        /* ne pas changer */
