@@ -90,7 +90,7 @@ function rendrePrevuAujourdHui() {
   for (var i = 0; i < entrees.length; i++) {
     var seance = trouverParId(etat.seances, entrees[i].seanceId);
     var nb = seance ? seance.exercices.length : 0;
-    html += '<li class="hist-ligne hist-prevu" data-action="demarrer-depuis-agenda" data-id="' + entrees[i].id + '">';
+    html += '<li class="hist-ligne hist-prevu" data-action="apercu-seance" data-id="' + entrees[i].seanceId + '" data-agenda="' + entrees[i].id + '">';
     html += '<div class="hist-ligne-corps"><strong class="hist-ligne-titre">' + echapperHtml(seance ? seance.nom : '-') + '</strong>';
     html += '<span class="hist-ligne-sous donnee-num">' + nb + ' exercice' + (nb > 1 ? 's' : '') + '</span></div>';
     html += '<button class="btn btn-plein btn-petit" data-action="demarrer-depuis-agenda" data-id="' + entrees[i].id + '">Début</button>';
@@ -110,13 +110,42 @@ function rendreDemarrageLibre() {
   for (var i = 0; i < etat.seances.length; i++) {
     var s = etat.seances[i];
     var nb = s.exercices.length;
-    html += '<li class="hist-ligne" data-action="demarrer-seance-libre" data-id="' + s.id + '">';
+    html += '<li class="hist-ligne" data-action="apercu-seance" data-id="' + s.id + '">';
     html += '<div class="hist-ligne-corps"><strong class="hist-ligne-titre">' + echapperHtml(s.nom) + '</strong>';
     html += '<span class="hist-ligne-sous donnee-num">' + nb + ' exercice' + (nb > 1 ? 's' : '') + '</span></div>';
     html += '<button class="btn btn-plein btn-petit" data-action="demarrer-seance-libre" data-id="' + s.id + '">Début</button>';
     html += '</li>';
   }
   conteneur.innerHTML = html;
+}
+
+function ouvrirApercuSeance(seanceId, agendaId) {
+  var s = trouverParId(etat.seances, seanceId);
+  if (!s) { return; }
+  var html = '<div class="modal-entete"><h2>' + echapperHtml(s.nom) + '</h2><button class="bouton-fermer" data-action="fermer-modal">&times;</button></div>';
+  for (var i = 0; i < s.exercices.length; i++) {
+    var e = s.exercices[i];
+    var ref = trouverParId(etat.exercices, e.exerciceId);
+    var type = e.structure || 'lineaire';
+    var detail = e.series + ' × ' + e.reps;
+    if (type === 'maintien') { detail = e.series + ' × ' + e.reps + ' s'; }
+    if (type === 'cardio') { detail = e.reps + ' min'; }
+    if (e.poids > 0 && type !== 'cardio') { detail += ' · ' + e.poids + ' kg'; }
+    var infos = [];
+    if (type !== 'lineaire') { infos.push(libelleDepuisValeur(STRUCTURES_SERIES, type)); }
+    if (e.technique && e.technique !== 'aucune') { infos.push(libelleDepuisValeur(TECHNIQUES_INTENSIFICATION, e.technique)); }
+    if (e.lieSuivant) { infos.push('enchaîné avec le suivant'); }
+    html += '<div class="carte" style="padding:10px; margin-bottom:8px;">';
+    html += '<div class="ligne"><strong>' + (i + 1) + '. ' + echapperHtml(ref ? ref.nom : '(exercice supprimé)') + '</strong><span class="donnee-num">' + detail + '</span></div>';
+    if (infos.length) { html += '<div class="texte-att" style="margin-top:4px;">' + echapperHtml(infos.join(' · ')) + '</div>'; }
+    html += '</div>';
+  }
+  if (agendaId) {
+    html += '<button class="btn btn-plein btn-bloc" style="margin-top:8px;" data-action="demarrer-depuis-agenda" data-id="' + agendaId + '">Début</button>';
+  } else {
+    html += '<button class="btn btn-plein btn-bloc" style="margin-top:8px;" data-action="demarrer-seance-libre" data-id="' + s.id + '">Début</button>';
+  }
+  ouvrirModal(html);
 }
 
 function couleurSommeil(valeur) {

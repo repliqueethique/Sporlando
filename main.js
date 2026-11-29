@@ -219,6 +219,7 @@ ajouterEcouteurClicDelegue(document.body, function (cible) {
   if (action === 'annuler-agenda') { annulerAgenda(id); return; }
   if (action === 'demarrer-depuis-agenda') { demarrerDepuisAgenda(id); return; }
 
+  if (action === 'apercu-seance') { ouvrirApercuSeance(id, cible.getAttribute('data-agenda')); return; }
   if (action === 'demarrer-seance-libre') { demarrerSeanceLibre(id); return; }
   if (action === 'terminer-seance') { terminerSeance(); return; }
   if (action === 'choisir-rpe-seance') { rpeSeanceChoisi = parseInt(cible.getAttribute('data-valeur'), 10); rendreModalFinSeance(); return; }
