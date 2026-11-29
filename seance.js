@@ -348,12 +348,14 @@ function rendrePrete() {
 
   var zr = document.getElementById('zone-repas');
   if (zr) {
-    var h = htmlTuilePrete('collation', msPrete('collation'), '') + htmlTuilePrete('repas', msPrete('repas'), '');
     var fr = fractionRestante(p.repasMs, dureeDigestion(p.repasType));
-    if (fr === null) { h += '<span class="prete-piste"><i style="width:0%"></i></span>'; }
-    else if (fr > 0) { h += '<span class="prete-piste"><i style="width:' + Math.round(fr * 100) + '%"></i></span>'; }
-    else { h += '<span class="prete-piste prete-piste-ok"><i style="width:100%"></i></span><span class="prete-ok">✓</span>'; }
-    zr.innerHTML = h;
+    var piste;
+    if (fr === null) { piste = '<span class="prete-piste"><i style="width:0%"></i></span>'; }
+    else if (fr > 0) { piste = '<span class="prete-piste"><i style="width:' + Math.round(fr * 100) + '%"></i></span>'; }
+    else { piste = '<span class="prete-piste prete-piste-ok"><i style="width:100%"></i></span>'; }
+    zr.innerHTML = '<div class="prete-case">' + htmlTuilePrete('collation', msPrete('collation'), '') + '</div>' +
+      '<div class="prete-milieu">' + piste + '</div>' +
+      '<div class="prete-case">' + htmlTuilePrete('repas', msPrete('repas'), '') + '</div>';
   }
 }
 

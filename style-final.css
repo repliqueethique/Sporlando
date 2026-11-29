@@ -983,3 +983,66 @@
 /* Accueil : 4 tuiles en grille 2 × 2 */
 .accueil-tuiles { flex-wrap: wrap; }
 .accueil-tuile { flex: 1 1 calc(50% - 10px); margin-bottom: 10px; }
+
+/* ===== Ressenti : sommeil + digestion, grille symétrique ===== */
+.ressenti-carte .sommeil-rangee,
+.ressenti-carte .prete-repas {
+  display: -webkit-box; display: -webkit-flex; display: flex;
+  -webkit-box-align: stretch; -webkit-align-items: stretch; align-items: stretch;
+  height: 68px;
+}
+.ressenti-carte .sommeil-rangee { margin-bottom: 10px; }
+.ressenti-carte .prete-repas { margin-bottom: 14px; }
+
+/* colonnes latérales : même largeur sur les deux lignes */
+.ressenti-carte .prete-case { -webkit-flex: 0 0 68px; flex: 0 0 68px; }
+.ressenti-carte .prete-case .prete-tuile {
+  -webkit-flex: 1 1 auto; flex: 1 1 auto;
+  width: 100%;
+  margin: 0;
+  padding: 0 0 4px 0;
+}
+
+/* sommeil : centré horizontalement et verticalement */
+.ressenti-carte .sommeil-rangee .sommeil-ligne {
+  -webkit-flex: 1 1 auto; flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+  height: 100%;
+  margin: 0 8px;
+  padding: 0;
+  display: -webkit-box; display: -webkit-flex; display: flex;
+  -webkit-box-align: center; -webkit-align-items: center; align-items: center;
+  -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center;
+  font-size: 34px;
+  line-height: 1;
+}
+.ressenti-carte .sommeil-input { width: 3.4ch; min-width: 0; text-align: center; }
+.ressenti-carte .sommeil-suffixe { margin-left: 2px; -webkit-transform: translateY(6px); transform: translateY(6px); }
+
+/* digestion : jauge au centre, entre les deux boutons */
+.ressenti-carte .prete-milieu {
+  -webkit-flex: 1 1 auto; flex: 1 1 auto;
+  min-width: 0;
+  margin: 0 8px;
+  display: -webkit-box; display: -webkit-flex; display: flex;
+  -webkit-box-align: center; -webkit-align-items: center; align-items: center;
+}
+.ressenti-carte .prete-milieu .prete-piste {
+  position: relative;
+  display: -webkit-box; display: -webkit-flex; display: flex;
+  -webkit-box-align: center; -webkit-align-items: center; align-items: center;
+  -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center;
+  width: 100%;
+  height: 14px;
+  margin: 0;
+}
+.ressenti-carte .prete-milieu .prete-piste i { position: absolute; left: 0; top: 0; bottom: 0; }
+.ressenti-carte .prete-piste-ok::after {
+  content: '\2713';
+  position: relative;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  color: #0B1114;
+}
