@@ -1026,8 +1026,8 @@ function rendreFormulaireSeance(sens) {
       var ligneEx = seanceEnConstruction.exercices[i];
       var exRef = trouverParId(etat.exercices, ligneEx.exerciceId);
       var nomEx = exRef ? exRef.nom : '(exercice supprimé)';
-      html += '<div class="carte" style="padding:10px;">';
-      html += '<div class="ligne"><strong>' + echapperHtml(nomEx) + '</strong>';
+      html += '<div class="carte se-carte" data-se-index="' + i + '" style="padding:10px;">';
+      html += '<div class="ligne se-poignee"><strong><span class="se-grip">&#9776;</span>' + echapperHtml(nomEx) + '</strong>';
       html += '<button class="btn btn-alerte btn-petit" data-action="retirer-exercice-seance" data-index="' + i + '">Retirer</button></div>';
       html += '<div class="ligne" style="margin-top:8px;">';
       var typeLigne = ligneEx.structure || 'lineaire';
@@ -1626,3 +1626,152 @@ function htmlBadgesCarteExercice(exo) {
   html += '</div>';
   return html;
 }
+
+/* ============================================================
+   RÉORGANISER LES EXERCICES D'UNE SÉANCE (appui long + glisser)
+   ============================================================ */
+(function () {
+  var modal = document.getElementById('modal-contenu');
+  if (!modal) { return; }
+  var DELAI = 400;        /* durée de l'appui long (ms) */
+  var g = null;
+  var minuteur = null;
+  var boucle = null;
+
+  function poser(el, valeur) {
+    el.style.webkitTransform = valeur;
+    el.style.transform = valeur;
+  }
+  function transition(el, valeur) {
+    el.style.webkitTransition = valeur;
+    el.style.transition = valeur;
+  }
+  function pointDe(e) {
+    var t = (e.touches && e.touches[0]) ? e.touches[0] : e;
+    return { x: t.clientX, y: t.clientY };
+  }
+  function annulerMinuteur() {
+    if (minuteur) { window.clearTimeout(minuteur); minuteur = null; }
+  }
+
+  function debut(e) {
+    if (g || !e.target.closest) { return; }
+    if (e.target.closest('button, input, select, textarea')) { return; }
+    var poignee = e.target.closest('.se-poignee');
+    if (!poignee) { return; }
+    var carte = poignee.closest('.se-carte');
+    if (!carte) { return; }
+    var p = pointDe(e);
+    g = { carte: carte, from: parseInt(carte.getAttribute('data-se-index'), 10), x0: p.x, y0: p.y, y: p.y, actif: false };
+    annulerMinuteur();
+    minuteur = window.setTimeout(function () {
+      minuteur = null;
+      if (g) { demarrer(); }
+    }, DELAI);
+  }
+
+  function demarrer() {
+    var cartes = modal.querySelectorAll('.se-carte');
+    var st = modal.scrollTop;
+    g.cartes = cartes;
+    g.tops = [];
+    g.hauts = [];
+    for (var i = 0; i < cartes.length; i++) {
+      var r = cartes[i].getBoundingClientRect();
+      g.tops.push(r.top + st);
+      g.hauts.push(r.height);
+      if (i !== g.from) { transition(cartes[i], 'transform 0.2s ease, -webkit-transform 0.2s ease'); }
+    }
+    var marge = parseFloat(window.getComputedStyle(g.carte).marginBottom) || 0;
+    g.decalage = g.hauts[g.from] + marge;
+    g.scroll0 = st;
+    g.to = g.from;
+    g.actif = true;
+    transition(g.carte, 'none');
+    g.carte.classList.add('se-carte-saisie');
+    if (navigator.vibrate) { try { navigator.vibrate(15); } catch (e) {} }
+    boucle = window.setInterval(tick, 30);
+    maj();
+  }
+
+  /* défilement automatique près des bords de la fenêtre */
+  function tick() {
+    if (!g || !g.actif) { return; }
+    var r = modal.getBoundingClientRect();
+    if (g.y < r.top + 60) { modal.scrollTop -= 8; }
+    else if (g.y > r.bottom - 60) { modal.scrollTop += 8; }
+    maj();
+  }
+
+  function maj() {
+    var dy = (g.y - g.y0) + (modal.scrollTop - g.scroll0);
+    var centre = g.tops[g.from] + g.hauts[g.from] / 2 + dy;
+    var n = g.cartes.length, i;
+    var to = g.from;
+    for (i = g.from + 1; i < n; i++) {
+      if (centre > g.tops[i] + g.hauts[i] / 2) { to = i; }
+    }
+    for (i = g.from - 1; i >= 0; i--) {
+      if (centre < g.tops[i] + g.hauts[i] / 2) { to = i; }
+    }
+    g.to = to;
+    for (i = 0; i < n; i++) {
+      if (i === g.from) { continue; }
+      var d = 0;
+      if (g.from < to && i > g.from && i <= to) { d = -g.decalage; }
+      if (g.from > to && i >= to && i < g.from) { d = g.decalage; }
+      poser(g.cartes[i], 'translate3d(0,' + d + 'px,0)');
+    }
+    poser(g.carte, 'translate3d(0,' + dy + 'px,0) scale(1.02)');
+  }
+
+  function terminer(annule) {
+    var gg = g;
+    g = null;
+    annulerMinuteur();
+    if (boucle) { window.clearInterval(boucle); boucle = null; }
+    if (!gg || !gg.actif) { return; }
+    if (annule || gg.to === gg.from) {
+      for (var i = 0; i < gg.cartes.length; i++) {
+        transition(gg.cartes[i], 'transform 0.2s ease, -webkit-transform 0.2s ease');
+        poser(gg.cartes[i], 'translate3d(0,0,0)');
+      }
+      window.setTimeout(function () { gg.carte.classList.remove('se-carte-saisie'); }, 220);
+      return;
+    }
+    memoriserChampsSeanceEnCours();
+    var liste = seanceEnConstruction.exercices;
+    var deplace = liste.splice(gg.from, 1)[0];
+    liste.splice(gg.to, 0, deplace);
+    liste[liste.length - 1].lieSuivant = false;
+    var st = modal.scrollTop;
+    rendreFormulaireSeance();
+    modal.scrollTop = st;
+  }
+
+  function bouger(e) {
+    if (!g) { return; }
+    var p = pointDe(e);
+    if (!g.actif) {
+      if (Math.abs(p.x - g.x0) > 10 || Math.abs(p.y - g.y0) > 10) { annulerMinuteur(); g = null; }
+      return;
+    }
+    if (e.cancelable) { e.preventDefault(); }
+    g.y = p.y;
+    maj();
+  }
+
+  function fin(e) {
+    if (!g) { return; }
+    if (g.actif && e && e.cancelable) { e.preventDefault(); }
+    terminer(false);
+  }
+
+  modal.addEventListener('touchstart', debut, false);
+  modal.addEventListener('touchmove', bouger, { passive: false });
+  modal.addEventListener('touchend', fin, false);
+  modal.addEventListener('touchcancel', function () { terminer(true); }, false);
+  modal.addEventListener('mousedown', debut, false);
+  document.addEventListener('mousemove', bouger, false);
+  document.addEventListener('mouseup', fin, false);
+})();
