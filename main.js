@@ -148,7 +148,10 @@ ajouterEcouteurClicDelegue(document.body, function (cible) {
   if (action === 'basculer-groupe-aliments') { basculerGroupeAliments(cible.getAttribute('data-groupe')); return; }
   if (action === 'jour-nutrition-precedent') { changerJourNutrition(-1); return; }
   if (action === 'jour-nutrition-suivant') { changerJourNutrition(1); return; }
-  if (action === 'ajouter-aliment-journal') { ouvrirFormulaireAjoutJournal(); return; }
+  if (action === 'ajouter-repas') { ouvrirChoixRepas(); return; }
+  if (action === 'creer-repas') { creerRepas(cible.getAttribute('data-ordre')); return; }
+  if (action === 'ajouter-au-repas') { ouvrirFormulaireAjoutJournal(id); return; }
+  if (action === 'supprimer-repas') { supprimerRepas(id); return; }
   if (action === 'confirmer-ajout-journal') { confirmerAjoutJournal(); return; }
   if (action === 'retirer-aliment-journal') { retirerAlimentDuJournal(id); return; }
   if (action === 'editer-entree-journal') { ouvrirEditionEntreeJournal(id); return; }

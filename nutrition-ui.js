@@ -177,11 +177,11 @@ function dessinerListeSelecteurAliment(filtre) {
   var zone = document.getElementById('selecteur-aliment-liste');
   if (!zone) { return; }
   if (etat.aliments.length === 0) { zone.innerHTML = '<div class="etat-vide">Aucun aliment dans la bibliothèque.</div>'; return; }
+  var galerie = (selecteurAliment.mode === 'journal');
   var mots = normaliserTexteRecherche((filtre || '').trim()).split(/\s+/);
   var recherche = mots.join('') !== '';
   var html = '', i;
 
-  /* Recherche : liste à plat, limitée à 30 résultats */
   if (recherche) {
     var trouves = etat.aliments.filter(function (al) {
       var texte = normaliserTexteRecherche(al.nom) + ' ' + normaliserTexteRecherche(al.categorie);
@@ -189,17 +189,19 @@ function dessinerListeSelecteurAliment(filtre) {
     });
     if (trouves.length === 0) { zone.innerHTML = '<div class="etat-vide">Aucun aliment ne correspond.</div>'; return; }
     trouves.sort(function (a, b) { return a.nom.localeCompare(b.nom); });
-    for (i = 0; i < trouves.length && i < 30; i++) { html += ligneSelecteurAliment(trouves[i]); }
+    var affiches = trouves.slice(0, 30);
+    if (galerie) { html += htmlGalerie('aliment', affiches); }
+    else { for (i = 0; i < affiches.length; i++) { html += ligneSelecteurAliment(affiches[i]); } }
     if (trouves.length > 30) { html += '<div class="texte-att selecteur-plus">' + (trouves.length - 30) + ' autres résultats : précise ta recherche.</div>'; }
     zone.innerHTML = html;
     return;
   }
 
-  /* Sans recherche : récents, puis catégories repliées */
-  var recents = alimentsRecents(5);
+  var recents = alimentsRecents(galerie ? 6 : 5);
   if (recents.length > 0) {
     html += '<div class="selecteur-groupe">Récents</div>';
-    for (i = 0; i < recents.length; i++) { html += ligneSelecteurAliment(recents[i]); }
+    if (galerie) { html += htmlGalerie('aliment', recents); }
+    else { for (i = 0; i < recents.length; i++) { html += ligneSelecteurAliment(recents[i]); } }
   }
   html += '<div class="selecteur-groupe">Catégories</div>';
   for (var c = 0; c < CATEGORIES_ALIMENTS.length; c++) {
@@ -207,13 +209,14 @@ function dessinerListeSelecteurAliment(filtre) {
     var sous = etat.aliments.filter(function (al) { return al.categorie === cat; });
     if (sous.length === 0) { continue; }
     var ouverte = (categorieSelecteurOuverte === cat);
-    var choisis = sous.filter(function (al) { return alimentEstActifSelecteur(al.id); }).length;
+    var choisis = galerie ? 0 : sous.filter(function (al) { return alimentEstActifSelecteur(al.id); }).length;
     html += '<button class="selecteur-cat' + (ouverte ? ' selecteur-cat-ouverte' : '') + '" data-action="basculer-categorie-selecteur" data-groupe="' + echapperHtml(cat) + '">' +
       '<span class="selecteur-cat-chevron">' + (ouverte ? '&#9662;' : '&#9656;') + '</span><span class="selecteur-cat-nom">' + echapperHtml(cat) + '</span>' +
       '<span class="selecteur-cat-nb donnee-num">' + (choisis > 0 ? '<i>' + choisis + ' choisi' + (choisis > 1 ? 's' : '') + '</i>' : '') + sous.length + '</span></button>';
     if (ouverte) {
       sous.sort(function (a, b) { return a.nom.localeCompare(b.nom); });
-      for (i = 0; i < sous.length; i++) { html += ligneSelecteurAliment(sous[i]); }
+      if (galerie) { html += htmlGalerie('aliment', sous); }
+      else { for (i = 0; i < sous.length; i++) { html += ligneSelecteurAliment(sous[i]); } }
     }
   }
   zone.innerHTML = html;
@@ -383,12 +386,13 @@ function enregistrerPlat(idExistant) {
 
 var journalEnConstruction = { type: 'aliment', alimentId: null, platId: null, quantite: 100, portions: 1 };
 
-function ouvrirFormulaireAjoutJournal() {
+function ouvrirFormulaireAjoutJournal(repasId) {
   if (etat.aliments.length === 0 && etat.plats.length === 0) {
     afficherToast('Ajoute d\'abord des aliments ou des plats dans Bibliothèque.');
     return;
   }
-  journalEnConstruction = { type: etat.aliments.length > 0 ? 'aliment' : 'plat', alimentId: null, platId: null, quantite: 100, portions: 1 };
+  journalEnConstruction = { type: etat.aliments.length > 0 ? 'aliment' : 'plat', alimentId: null, platId: null, quantite: 100, portions: 1, repasId: repasId || null };
+  ajoutsSession = { total: 0, parCle: {} };
   categorieSelecteurOuverte = '';
   rendreEtapeChoixJournal();
 }
@@ -401,20 +405,15 @@ function basculerTypeAjoutJournal(type) {
 function htmlListePlatsJournal() {
   if (etat.plats.length === 0) { return '<div class="etat-vide">Aucun plat. Crées-en dans Bibliothèque > Plats.</div>'; }
   var tries = etat.plats.slice().sort(function (a, b) { return a.nom.localeCompare(b.nom); });
-  var html = '';
-  for (var i = 0; i < tries.length; i++) {
-    var m = calculerMacrosPortionPlat(tries[i]);
-    html += '<button class="selecteur-ligne" data-action="choisir-plat-journal" data-id="' + tries[i].id + '"><span class="selecteur-ligne-textes"><span class="selecteur-ligne-nom">' + echapperHtml(tries[i].nom) + '</span>' +
-      '<span class="selecteur-ligne-meta donnee-num">' + Math.round(m.calories) + ' kcal · P ' + arrondi1(m.proteines) + ' g / portion</span></span><span class="selecteur-fleche">&#8250;</span></button>';
-  }
-  return html;
+  return htmlGalerie('plat', tries);
 }
 
 function rendreEtapeChoixJournal(sens) {
   selecteurAliment = { mode: 'journal', index: -1 };
   var j = journalEnConstruction;
-  var html = '<div class="modal-entete"><h2>Ajouter au journal</h2><button class="bouton-fermer" data-action="fermer-modal">&times;</button></div>';
-  html += '<p class="reglages-note" style="margin:-6px 2px 12px;">' + echapperHtml(formaterDateLisible(dateNutritionAffichee)) + '</p>';
+  var repas = trouverRepas(j.repasId);
+  var html = '<div class="modal-entete"><h2>' + echapperHtml(repas ? repas.nom : 'Ajouter au journal') + '</h2><button class="bouton-fermer" data-action="fermer-modal">&times;</button></div>';
+  html += '<p class="reglages-note" style="margin:-6px 2px 12px;">Touche pour ajouter · maintiens pour choisir la quantité</p>';
   html += '<div class="sous-onglets" style="margin-bottom:12px;">';
   html += '<button class="sous-onglet' + (j.type === 'aliment' ? ' sous-onglet-actif' : '') + '" data-action="type-ajout-journal" data-type="aliment">Aliment</button>';
   html += '<button class="sous-onglet' + (j.type === 'plat' ? ' sous-onglet-actif' : '') + '" data-action="type-ajout-journal" data-type="plat">Plat</button>';
@@ -424,8 +423,10 @@ function rendreEtapeChoixJournal(sens) {
   } else {
     html += htmlListePlatsJournal();
   }
+  html += '<div class="modal-pied"><button class="btn btn-plein btn-bloc" id="journal-termine" data-action="fermer-modal"></button></div>';
   ouvrirModal(html, sens);
   if (j.type === 'aliment') { dessinerListeSelecteurAliment(''); brancherRechercheAliment(); }
+  majBoutonTermineJournal();
 }
 
 function choisirPlatJournal(id) {
@@ -497,16 +498,18 @@ function rendreEtapeQuantiteJournal(sens) {
 function confirmerAjoutJournal(encore) {
   var j = journalEnConstruction;
   if (!etat.journalAlimentaire[dateNutritionAffichee]) { etat.journalAlimentaire[dateNutritionAffichee] = []; }
-  var nom;
+  var nom, entree;
   if (j.type === 'aliment') {
     if (!j.alimentId || !(j.quantite > 0)) { afficherToast('Choisis une quantité valide.'); return; }
-    etat.journalAlimentaire[dateNutritionAffichee].push({ id: genererId(), type: 'aliment', alimentId: j.alimentId, quantiteGrammes: j.quantite });
+    entree = { id: genererId(), type: 'aliment', alimentId: j.alimentId, quantiteGrammes: j.quantite };
     nom = (trouverParId(etat.aliments, j.alimentId) || {}).nom;
   } else {
     if (!j.platId || !(j.portions > 0)) { afficherToast('Choisis un nombre de portions valide.'); return; }
-    etat.journalAlimentaire[dateNutritionAffichee].push({ id: genererId(), type: 'plat', platId: j.platId, portions: j.portions });
+    entree = { id: genererId(), type: 'plat', platId: j.platId, portions: j.portions };
     nom = (trouverParId(etat.plats, j.platId) || {}).nom;
   }
+  if (j.repasId) { entree.repasId = j.repasId; }
+  etat.journalAlimentaire[dateNutritionAffichee].push(entree);
   sauvegarderEtat();
   rendreNutrition();
   if (encore) {
@@ -661,31 +664,22 @@ function rendreNutrition() {
   htmlMacros += '<div class="macro-barre-fond"><div class="macro-barre-remplie macro-barre-lipides" style="width:' + barreProgressionMacro(totaux.lipides, objL) + '%;"></div></div></div>';
   document.getElementById('nutrition-zone-macros').innerHTML = htmlMacros;
 
+  var conteneur = document.getElementById('nutrition-liste-journal');
   var entrees = etat.journalAlimentaire[dateNutritionAffichee] || [];
-  var conteneurListe = document.getElementById('nutrition-liste-journal');
-  if (entrees.length === 0) {
-    conteneurListe.innerHTML = '<li class="etat-vide">Rien noté ce jour-là.</li>';
+  var repasListe = repasTries(dateNutritionAffichee);
+  if (repasListe.length === 0 && entrees.length === 0) {
+    conteneur.innerHTML = '<div class="etat-vide">Aucun repas pour l\'instant. Touche « + Repas » pour commencer.</div>';
     return;
   }
-  var html = '';
-  for (var i = 0; i < entrees.length; i++) {
-    var entree = entrees[i];
-    var libelle, details;
-    if (entree.type === 'plat') {
-      var plat = trouverParId(etat.plats, entree.platId);
-      libelle = plat ? plat.nom : '(plat supprimé)';
-      details = entree.portions + ' portion(s)';
-    } else {
-      var aliment = trouverParId(etat.aliments, entree.alimentId);
-      libelle = aliment ? aliment.nom : '(aliment supprimé)';
-      details = entree.quantiteGrammes + ' g';
-    }
-    html += '<li class="carte" data-action="editer-entree-journal" data-id="' + entree.id + '" style="cursor:pointer;">';
-    html += '<div class="ligne"><span><strong>' + echapperHtml(libelle) + '</strong> — ' + details + '</span>';
-    html += '<button class="serie-suppr" data-action="retirer-aliment-journal" data-id="' + entree.id + '">&times;</button></div>';
-    html += '</li>';
+  var ids = {}, html = '', r;
+  for (r = 0; r < repasListe.length; r++) { ids[repasListe[r].id] = true; }
+  for (r = 0; r < repasListe.length; r++) {
+    var idRepas = repasListe[r].id;
+    html += htmlBlocRepas(repasListe[r], entrees.filter(function (e) { return e.repasId === idRepas; }));
   }
-  conteneurListe.innerHTML = html;
+  var orphelines = entrees.filter(function (e) { return !e.repasId || !ids[e.repasId]; });
+  if (orphelines.length > 0) { html += htmlBlocRepas(null, orphelines); }
+  conteneur.innerHTML = html;
 }
 
 /* ============================================================
@@ -865,3 +859,380 @@ function enregistrerEditionJournal() {
   fermerModal();
   rendreNutrition();
 }
+
+/* ============================================================
+   REPAS DU JOURNAL, GALERIES, GLISSER-DÉPOSER
+   ============================================================ */
+
+var TYPES_REPAS = ['Petit déjeuner', 'Encas', 'Déjeuner', 'Goûter', 'Dîner'];
+var ajoutsSession = { total: 0, parCle: {} };
+var ICONES_CAT = {
+  'Protéines végétales': '🌱', 'Céréales et féculents': '🌾', 'Fruits': '🍎', 'Légumes': '🍅',
+  'Matières grasses': '🌰', 'Produits laitiers végétaux': '🍼', 'Autre': '🍴'
+};
+
+function repasDuJour(dateISO) {
+  if (!etat.repasJournal) { etat.repasJournal = {}; }
+  if (!etat.repasJournal[dateISO]) { etat.repasJournal[dateISO] = []; }
+  return etat.repasJournal[dateISO];
+}
+
+function repasTries(dateISO) {
+  var liste = (etat.repasJournal && etat.repasJournal[dateISO]) || [];
+  return liste.map(function (r, i) { return { r: r, i: i }; })
+    .sort(function (a, b) { return (a.r.ordre - b.r.ordre) || (a.i - b.i); })
+    .map(function (o) { return o.r; });
+}
+
+function trouverRepas(id) {
+  if (!id) { return null; }
+  return trouverParId((etat.repasJournal && etat.repasJournal[dateNutritionAffichee]) || [], id);
+}
+
+function ouvrirChoixRepas() {
+  var html = '<div class="modal-entete"><h2>Ajouter un repas</h2><button class="bouton-fermer" data-action="fermer-modal">&times;</button></div>';
+  html += '<p class="reglages-note" style="margin:-6px 2px 12px;">' + echapperHtml(formaterDateLisible(dateNutritionAffichee)) + '</p>';
+  for (var i = 0; i < TYPES_REPAS.length; i++) {
+    html += '<button class="selecteur-ligne" data-action="creer-repas" data-ordre="' + i + '"><span class="selecteur-ligne-textes"><span class="selecteur-ligne-nom">' + TYPES_REPAS[i] + '</span></span><span class="selecteur-fleche">&#8250;</span></button>';
+  }
+  html += '<div class="champ" style="margin-top:14px;"><label>Autre</label><input type="text" id="champ-repas-nom" placeholder="ex. Après l\'entraînement" autocomplete="off"></div>';
+  html += '<div class="modal-pied"><button class="btn btn-plein btn-bloc" data-action="creer-repas" data-ordre="-1">Créer ce repas</button></div>';
+  ouvrirModal(html);
+}
+
+function creerRepas(ordre) {
+  var o = parseInt(ordre, 10), nom;
+  if (o >= 0) { nom = TYPES_REPAS[o]; }
+  else {
+    var champ = document.getElementById('champ-repas-nom');
+    nom = champ ? champ.value.trim() : '';
+    if (!nom) { afficherToast('Écris un nom, ou choisis un repas ci-dessus.'); return; }
+    o = 50;
+  }
+  var repas = { id: genererId(), nom: nom, ordre: o };
+  repasDuJour(dateNutritionAffichee).push(repas);
+  sauvegarderEtat();
+  rendreNutrition();
+  ouvrirFormulaireAjoutJournal(repas.id);
+}
+
+function supprimerRepas(id) {
+  var date = dateNutritionAffichee;
+  var nb = (etat.journalAlimentaire[date] || []).filter(function (e) { return e.repasId === id; }).length;
+  var executer = function () {
+    etat.repasJournal[date] = repasDuJour(date).filter(function (r) { return r.id !== id; });
+    etat.journalAlimentaire[date] = (etat.journalAlimentaire[date] || []).filter(function (e) { return e.repasId !== id; });
+    sauvegarderEtat();
+    fermerModal();
+    rendreNutrition();
+  };
+  if (nb === 0) { executer(); }
+  else { demanderConfirmation('Supprimer ce repas et ses ' + nb + ' élément(s) ?', executer); }
+}
+
+function macrosEntreeJournal(entree) {
+  if (entree.type === 'plat') {
+    var plat = trouverParId(etat.plats, entree.platId);
+    if (!plat) { return null; }
+    var mp = calculerMacrosPortionPlat(plat);
+    return { calories: mp.calories * entree.portions, proteines: mp.proteines * entree.portions };
+  }
+  var al = trouverParId(etat.aliments, entree.alimentId);
+  return al ? macrosAliment(al, entree.quantiteGrammes) : null;
+}
+
+function htmlLigneJournal(entree) {
+  var libelle, details;
+  if (entree.type === 'plat') {
+    var plat = trouverParId(etat.plats, entree.platId);
+    libelle = plat ? plat.nom : '(plat supprimé)';
+    details = entree.portions + ' portion(s)';
+  } else {
+    var aliment = trouverParId(etat.aliments, entree.alimentId);
+    libelle = aliment ? aliment.nom : '(aliment supprimé)';
+    details = entree.quantiteGrammes + ' g';
+  }
+  return '<li class="carte repas-ligne" data-action="editer-entree-journal" data-id="' + entree.id + '" style="cursor:pointer;">' +
+    '<div class="ligne"><span><strong>' + echapperHtml(libelle) + '</strong> — ' + details + '</span>' +
+    '<button class="serie-suppr" data-action="retirer-aliment-journal" data-id="' + entree.id + '">&times;</button></div></li>';
+}
+
+function htmlBlocRepas(repas, lignes) {
+  var cal = 0, prot = 0, i, h = '';
+  for (i = 0; i < lignes.length; i++) {
+    var m = macrosEntreeJournal(lignes[i]);
+    if (m) { cal += m.calories; prot += m.proteines; }
+  }
+  var id = repas ? repas.id : '';
+  h += '<div class="repas-bloc"><div class="repas-entete"><div class="repas-titres"><span class="repas-nom titre-affichage">' + echapperHtml(repas ? repas.nom : 'Sans repas') + '</span>';
+  if (lignes.length > 0) { h += '<span class="repas-total donnee-num">' + Math.round(cal) + ' kcal · P ' + arrondi1(prot) + ' g</span>'; }
+  h += '</div>';
+  if (repas) {
+    h += '<button class="btn btn-plein btn-petit" data-action="ajouter-au-repas" data-id="' + id + '">+ Ajouter</button>';
+    h += '<button class="hist-ligne-suppr" data-action="supprimer-repas" data-id="' + id + '" aria-label="Supprimer le repas">&times;</button>';
+  }
+  h += '</div><ul class="repas-liste" data-repas="' + id + '">';
+  for (i = 0; i < lignes.length; i++) { h += htmlLigneJournal(lignes[i]); }
+  h += '<li class="repas-vide"' + (lignes.length > 0 ? ' style="display:none;"' : '') + '>Maintiens un élément et glisse-le ici</li></ul></div>';
+  return h;
+}
+
+/* Enregistre l'ordre et les repas tels qu'ils sont affichés après un glisser-déposer */
+function enregistrerOrdreJournal() {
+  var date = dateNutritionAffichee;
+  var anciennes = etat.journalAlimentaire[date] || [];
+  var parId = {}, deja = {}, nouvelles = [], i, l, k;
+  for (i = 0; i < anciennes.length; i++) { parId[anciennes[i].id] = anciennes[i]; }
+  var listes = document.querySelectorAll('#nutrition-liste-journal .repas-liste');
+  for (l = 0; l < listes.length; l++) {
+    var rid = listes[l].getAttribute('data-repas');
+    var lignes = listes[l].querySelectorAll('.repas-ligne');
+    for (k = 0; k < lignes.length; k++) {
+      var e = parId[lignes[k].getAttribute('data-id')];
+      if (!e || deja[e.id]) { continue; }
+      if (rid) { e.repasId = rid; } else { delete e.repasId; }
+      nouvelles.push(e);
+      deja[e.id] = true;
+    }
+  }
+  for (i = 0; i < anciennes.length; i++) { if (!deja[anciennes[i].id]) { nouvelles.push(anciennes[i]); } }
+  etat.journalAlimentaire[date] = nouvelles;
+  sauvegarderEtat();
+  rendreNutrition();
+}
+
+/* ---------- Galeries ---------- */
+
+function tuileGalerie(type, item) {
+  var icone = (type === 'plat') ? '🍲' : (ICONES_CAT[item.categorie] || '🍴');
+  var n = ajoutsSession.parCle[type + '_' + item.id] || 0;
+  return '<button type="button" class="galerie-tuile" data-gal-type="' + type + '" data-gal-id="' + item.id + '"><span class="galerie-carre">' +
+    '<span class="galerie-icone">' + icone + '</span><span class="galerie-nom">' + echapperHtml(item.nom) + '</span>' +
+    '<i class="galerie-badge"' + (n ? '' : ' style="display:none;"') + '>×' + n + '</i></span></button>';
+}
+
+function htmlGalerie(type, liste) {
+  var h = '<div class="galerie">';
+  for (var i = 0; i < liste.length; i++) { h += tuileGalerie(type, liste[i]); }
+  return h + '</div>';
+}
+
+function majBoutonTermineJournal() {
+  var b = document.getElementById('journal-termine');
+  if (!b) { return; }
+  var n = ajoutsSession.total;
+  b.innerHTML = n === 0 ? 'Terminé' : 'Terminé · ' + n + ' ajouté' + (n > 1 ? 's' : '');
+}
+
+function ajoutRapideGalerie(el) {
+  var type = el.getAttribute('data-gal-type'), id = el.getAttribute('data-gal-id');
+  var date = dateNutritionAffichee;
+  if (!etat.journalAlimentaire[date]) { etat.journalAlimentaire[date] = []; }
+  var entree;
+  if (type === 'plat') { entree = { id: genererId(), type: 'plat', platId: id, portions: 1 }; }
+  else { entree = { id: genererId(), type: 'aliment', alimentId: id, quantiteGrammes: derniereQuantiteAliment(id) || 100 }; }
+  if (journalEnConstruction.repasId) { entree.repasId = journalEnConstruction.repasId; }
+  etat.journalAlimentaire[date].push(entree);
+  sauvegarderEtat();
+  rendreNutrition();
+
+  var cle = type + '_' + id;
+  ajoutsSession.parCle[cle] = (ajoutsSession.parCle[cle] || 0) + 1;
+  ajoutsSession.total++;
+  var badge = el.querySelector('.galerie-badge');
+  if (badge) { badge.textContent = '×' + ajoutsSession.parCle[cle]; badge.style.display = ''; }
+  el.classList.add('galerie-pop');
+  window.setTimeout(function () { el.classList.remove('galerie-pop'); }, 350);
+  majBoutonTermineJournal();
+  if (navigator.vibrate) { try { navigator.vibrate(10); } catch (e) {} }
+}
+
+/* Tap = ajout immédiat ; appui long = fenêtre de quantité */
+(function () {
+  var p = { el: null, minuteur: null, long: false, x: 0, y: 0, bouge: false };
+
+  function tuileDepuis(el) { return (el && el.closest) ? el.closest('.galerie-tuile') : null; }
+  function stop() { if (p.minuteur) { window.clearTimeout(p.minuteur); p.minuteur = null; } }
+
+  function debut(el, x, y) {
+    stop();
+    p.el = el; p.long = false; p.bouge = false; p.x = x; p.y = y;
+    p.minuteur = window.setTimeout(function () {
+      p.minuteur = null;
+      p.long = true;
+      if (navigator.vibrate) { try { navigator.vibrate(15); } catch (e) {} }
+      var type = p.el.getAttribute('data-gal-type'), id = p.el.getAttribute('data-gal-id');
+      if (type === 'plat') { choisirPlatJournal(id); } else { choisirAlimentSelecteur(id); }
+    }, 450);
+  }
+  function bouge(x, y) {
+    if (!p.el || p.bouge) { return; }
+    if (Math.abs(x - p.x) > 10 || Math.abs(y - p.y) > 10) { p.bouge = true; stop(); }
+  }
+  function fin(e) {
+    if (!p.el) { return; }
+    var el = p.el, estLong = p.long, aBouge = p.bouge;
+    stop();
+    p.el = null;
+    if (estLong || aBouge) { return; }
+    if (e && e.type === 'touchend' && e.cancelable) { e.preventDefault(); }
+    ajoutRapideGalerie(el);
+  }
+  function annuler() { stop(); p.el = null; }
+
+  document.addEventListener('touchstart', function (e) {
+    var el = tuileDepuis(e.target);
+    if (el && e.touches.length === 1) { debut(el, e.touches[0].clientX, e.touches[0].clientY); }
+  }, false);
+  document.addEventListener('touchmove', function (e) { if (p.el) { bouge(e.touches[0].clientX, e.touches[0].clientY); } }, false);
+  document.addEventListener('touchend', fin, false);
+  document.addEventListener('touchcancel', annuler, false);
+  document.addEventListener('mousedown', function (e) {
+    if (e.button) { return; }
+    var el = tuileDepuis(e.target);
+    if (el) { debut(el, e.clientX, e.clientY); }
+  }, false);
+  document.addEventListener('mousemove', function (e) { if (p.el) { bouge(e.clientX, e.clientY); } }, false);
+  document.addEventListener('mouseup', fin, false);
+})();
+
+/* ---------- Glisser-déposer des lignes du journal (appui long, puis on glisse) ---------- */
+(function () {
+  var cand = null, minuteur = null, drag = null, auto = null, bloqueJusqua = 0, pos = { x: 0, y: 0 };
+
+  function racine() { return document.getElementById('nutrition-liste-journal'); }
+
+  function ligneDepuis(el) {
+    if (!el || !el.closest || el.closest('.serie-suppr')) { return null; }
+    var l = el.closest('.repas-ligne');
+    var r = racine();
+    return (l && r && r.contains(l) && !l.classList.contains('repas-trou')) ? l : null;
+  }
+
+  function majVides() {
+    var listes = racine().querySelectorAll('.repas-liste');
+    for (var i = 0; i < listes.length; i++) {
+      var n = 0, f = listes[i].children;
+      for (var k = 0; k < f.length; k++) {
+        if (f[k].classList.contains('repas-ligne') && f[k] !== drag.ligne) { n++; }
+      }
+      var vide = listes[i].querySelector('.repas-vide');
+      if (vide) { vide.style.display = n ? 'none' : ''; }
+    }
+  }
+
+  /* déplace la place vide (pointillés) à l'endroit survolé : les autres lignes s'écartent */
+  function placer(x, y) {
+    var sous = document.elementFromPoint(x, y);
+    var bloc = (sous && sous.closest) ? sous.closest('.repas-bloc') : null;
+    if (!bloc || !racine().contains(bloc)) { return; }
+    var liste = bloc.querySelector('.repas-liste');
+    var lignes = liste.querySelectorAll('.repas-ligne:not(.repas-trou)');
+    var ref = null;
+    for (var i = 0; i < lignes.length; i++) {
+      if (lignes[i] === drag.ligne) { continue; }
+      var r = lignes[i].getBoundingClientRect();
+      if (y < r.top + r.height / 2) { ref = lignes[i]; break; }
+    }
+    var cible = ref || liste.querySelector('.repas-vide');
+    if (drag.trou.parentNode === liste && drag.trou.nextSibling === cible) { return; }
+    liste.insertBefore(drag.trou, cible);
+    majVides();
+  }
+
+  function defiler() {
+    if (!drag) { return; }
+    var dy = 0;
+    if (pos.y < 110) { dy = -14; } else if (pos.y > window.innerHeight - 130) { dy = 14; }
+    if (dy) { window.scrollBy(0, dy); placer(pos.x, pos.y); }
+  }
+
+  function annulerCand() {
+    if (minuteur) { window.clearTimeout(minuteur); minuteur = null; }
+    cand = null;
+  }
+
+  function demarrer() {
+    minuteur = null;
+    if (!cand) { return; }
+    var l = cand.ligne, r = l.getBoundingClientRect();
+    var clone = l.cloneNode(true);
+    clone.removeAttribute('data-action');
+    clone.removeAttribute('data-id');
+    clone.className += ' repas-clone';
+    clone.style.width = r.width + 'px';
+    clone.style.left = r.left + 'px';
+    clone.style.top = r.top + 'px';
+    document.body.appendChild(clone);
+    var trou = document.createElement('li');
+    trou.className = 'repas-ligne repas-trou';
+    trou.style.height = r.height + 'px';
+    l.parentNode.insertBefore(trou, l);
+    l.style.display = 'none';   /* on la garde dans la page : le doigt reste « attaché » à elle */
+    drag = { ligne: l, clone: clone, trou: trou, dx: cand.x - r.left, dy: cand.y - r.top };
+    pos = { x: cand.x, y: cand.y };
+    cand = null;
+    majVides();
+    if (navigator.vibrate) { try { navigator.vibrate(15); } catch (e) {} }
+    auto = window.setInterval(defiler, 30);
+  }
+
+  function debut(l, x, y) {
+    annulerCand();
+    cand = { ligne: l, x: x, y: y };
+    minuteur = window.setTimeout(demarrer, 450);
+  }
+
+  function bouger(x, y) {
+    if (drag) {
+      pos = { x: x, y: y };
+      drag.clone.style.left = (x - drag.dx) + 'px';
+      drag.clone.style.top = (y - drag.dy) + 'px';
+      placer(x, y);
+      return true;
+    }
+    if (cand && (Math.abs(x - cand.x) > 10 || Math.abs(y - cand.y) > 10)) { annulerCand(); }
+    return false;
+  }
+
+  function terminer() {
+    annulerCand();
+    if (!drag) { return false; }
+    var d = drag;
+    drag = null;
+    window.clearInterval(auto);
+    auto = null;
+    d.trou.parentNode.insertBefore(d.ligne, d.trou);
+    d.trou.parentNode.removeChild(d.trou);
+    d.ligne.style.display = '';
+    if (d.clone.parentNode) { d.clone.parentNode.removeChild(d.clone); }
+    bloqueJusqua = Date.now() + 600;
+    enregistrerOrdreJournal();
+    return true;
+  }
+
+  document.addEventListener('touchstart', function (e) {
+    if (e.touches.length !== 1) { return; }
+    var l = ligneDepuis(e.target);
+    if (l) { debut(l, e.touches[0].clientX, e.touches[0].clientY); }
+  }, false);
+  document.addEventListener('touchmove', function (e) {
+    if (e.touches.length === 0) { return; }
+    if (bouger(e.touches[0].clientX, e.touches[0].clientY) && e.cancelable) { e.preventDefault(); }
+  }, { passive: false });
+  document.addEventListener('touchend', function (e) {
+    if (terminer() && e.cancelable) { e.preventDefault(); }
+  }, false);
+  document.addEventListener('touchcancel', terminer, false);
+  document.addEventListener('mousedown', function (e) {
+    if (e.button) { return; }
+    var l = ligneDepuis(e.target);
+    if (l) { debut(l, e.clientX, e.clientY); }
+  }, false);
+  document.addEventListener('mousemove', function (e) { bouger(e.clientX, e.clientY); }, false);
+  document.addEventListener('mouseup', terminer, false);
+  /* évite que le clic qui suit un glisser-déposer ouvre la fenêtre de modification */
+  document.addEventListener('click', function (e) {
+    if (Date.now() < bloqueJusqua) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
+})();
