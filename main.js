@@ -335,6 +335,10 @@ document.body.addEventListener('input', function (evt) {
   var role = evt.target.getAttribute && evt.target.getAttribute('data-role');
   if (!role) { return; }
   if (role === 'macro-aliment') { majHintKcalAliment(); }
+  if (role === 'emoji-aliment') { var ea = document.getElementById('al-emoji-apercu'); if (ea) { ea.textContent = evt.target.value || '🍴'; } }
+  if (role === 'teinte-aliment') { var ea = document.getElementById('al-emoji-apercu'); var et = document.getElementById('al-teinte-valeur'); if (ea) { ea.style.filter = 'hue-rotate(' + evt.target.value + 'deg) saturate(1.3)'; } if (et) { et.textContent = evt.target.value + '°'; } }
+  if (role === 'emoji-plat') { var ep = document.getElementById('plat-emoji-apercu'); if (ep) { ep.textContent = evt.target.value || '🍲'; } }
+  if (role === 'teinte-plat') { var ep = document.getElementById('plat-emoji-apercu'); var pt = document.getElementById('plat-teinte-valeur'); if (ep) { ep.style.filter = 'hue-rotate(' + evt.target.value + 'deg) saturate(1.3)'; } if (pt) { pt.textContent = evt.target.value + '°'; } }
   if (role === 'plat-nom') { platEnConstruction.nom = evt.target.value; }
   if (role === 'plat-portions') { platEnConstruction.portions = lireNombre(evt.target.value); majApercuPlat(); }
   if (role === 'plat-qte') {

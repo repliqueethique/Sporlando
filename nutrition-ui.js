@@ -80,6 +80,8 @@ function ouvrirFormulaireAliment(idAliment) {
     base += '<option value="' + echapperHtml(CATEGORIES_ALIMENTS[i]) + '"' + (CATEGORIES_ALIMENTS[i] === aliment.categorie ? ' selected' : '') + '>' + echapperHtml(CATEGORIES_ALIMENTS[i]) + '</option>';
   }
   base += '</select></div>';
+  base += '<div class="champ"><label>Émoji</label><div class="ligne" style="align-items:center;gap:10px;"><span id="al-emoji-apercu" style="font-size:2rem;filter:hue-rotate(' + (aliment.emojiTeinte || 0) + 'deg) saturate(1.3);">' + echapperHtml(aliment.emoji || '🍴') + '</span><input type="text" id="champ-al-emoji" data-role="emoji-aliment" value="' + echapperHtml(aliment.emoji || '🍴') + '" maxlength="8" placeholder="🍎" style="width:90px;"></div></div>';
+  base += '<div class="champ"><label>Teinte de l’émoji <span id="al-teinte-valeur">' + (aliment.emojiTeinte || 0) + '°</span></label><input type="range" min="0" max="360" step="5" value="' + (aliment.emojiTeinte || 0) + '" id="champ-al-emoji-teinte" data-role="teinte-aliment"></div>';
   html += sectionReglages('', base);
 
   var macros = '<div class="reglages-grille">';
@@ -366,6 +368,8 @@ function enregistrerPlat(idExistant) {
   var donnees = {
     nom: nom,
     portions: platEnConstruction.portions > 0 ? platEnConstruction.portions : 1,
+    emoji: (document.getElementById('champ-plat-emoji').value || '🍲').trim(),
+    emojiTeinte: parseInt(document.getElementById('champ-plat-emoji-teinte').value, 10) || 0,
     ingredients: ingredientsPlatEnCours.map(function (l) { return { alimentId: l.alimentId, quantiteGrammes: l.quantiteGrammes }; })
   };
   if (idExistant) {
@@ -373,6 +377,7 @@ function enregistrerPlat(idExistant) {
     plat.nom = donnees.nom;
     plat.portions = donnees.portions;
     plat.ingredients = donnees.ingredients;
+    plat.ingredients = donnees.ingredients; plat.emoji = donnees.emoji; plat.emojiTeinte = donnees.emojiTeinte;
   } else {
     donnees.id = genererId();
     etat.plats.push(donnees);
@@ -531,7 +536,9 @@ function enregistrerAliment(idExistant) {
     caloriesPour100g: parseFloat(document.getElementById('champ-al-calories').value) || 0,
     proteinesPour100g: parseFloat(document.getElementById('champ-al-proteines').value) || 0,
     glucidesPour100g: parseFloat(document.getElementById('champ-al-glucides').value) || 0,
-    lipidesPour100g: parseFloat(document.getElementById('champ-al-lipides').value) || 0
+    lipidesPour100g: parseFloat(document.getElementById('champ-al-lipides').value) || 0,
+    emoji: (document.getElementById('champ-al-emoji').value || '🍴').trim(),
+    emojiTeinte: parseInt(document.getElementById('champ-al-emoji-teinte').value, 10) || 0
   };
   if (idExistant) {
     var aliment = trouverParId(etat.aliments, idExistant);
@@ -541,6 +548,7 @@ function enregistrerAliment(idExistant) {
     aliment.proteinesPour100g = donnees.proteinesPour100g;
     aliment.glucidesPour100g = donnees.glucidesPour100g;
     aliment.lipidesPour100g = donnees.lipidesPour100g;
+    aliment.emoji = donnees.emoji; aliment.emojiTeinte = donnees.emojiTeinte;
   } else {
     donnees.id = genererId();
     etat.aliments.push(donnees);
@@ -746,6 +754,8 @@ function rendreFormulairePlat(sens) {
   var html = '<div class="modal-entete"><h2>' + (estModif ? 'Modifier le plat' : 'Nouveau plat') + '</h2><button class="bouton-fermer" data-action="fermer-modal">&times;</button></div>';
 
   var base = '<div class="champ"><label>Nom du plat</label><input type="text" id="champ-plat-nom" data-role="plat-nom" value="' + echapperHtml(p.nom) + '" placeholder="ex. Curry de lentilles"></div>';
+  base += '<div class="champ"><label>Émoji</label><div class="ligne" style="align-items:center;gap:10px;"><span id="plat-emoji-apercu" style="font-size:2rem;filter:hue-rotate(' + (p.emojiTeinte || 0) + 'deg) saturate(1.3);">' + echapperHtml(p.emoji || '🍲') + '</span><input type="text" id="champ-plat-emoji" data-role="emoji-plat" value="' + echapperHtml(p.emoji || '🍲') + '" maxlength="8" style="width:90px;"></div></div>';
+  base += '<div class="champ"><label>Teinte <span id="plat-teinte-valeur">' + (p.emojiTeinte || 0) + '°</span></label><input type="range" min="0" max="360" step="5" value="' + (p.emojiTeinte || 0) + '" id="champ-plat-emoji-teinte" data-role="teinte-plat"></div>';
   base += '<div class="champ"><label>Nombre de portions</label><div class="stepper-ligne">';
   base += '<button class="stepper-btn" data-action="plat-portions-delta" data-delta="-0.5">&minus;</button>';
   base += '<input type="number" inputmode="decimal" step="0.5" min="0.5" id="champ-plat-portions" data-role="plat-portions" value="' + p.portions + '">';
