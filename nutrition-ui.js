@@ -80,8 +80,18 @@ function ouvrirFormulaireAliment(idAliment) {
     base += '<option value="' + echapperHtml(CATEGORIES_ALIMENTS[i]) + '"' + (CATEGORIES_ALIMENTS[i] === aliment.categorie ? ' selected' : '') + '>' + echapperHtml(CATEGORIES_ALIMENTS[i]) + '</option>';
   }
   base += '</select></div>';
-  base += '<div class="champ"><label>Émoji</label><div class="ligne" style="align-items:center;gap:10px;"><span id="al-emoji-apercu" style="font-size:2rem;filter:hue-rotate(' + (aliment.emojiTeinte || 0) + 'deg) saturate(1.3);">' + echapperHtml(aliment.emoji || '🍴') + '</span><input type="text" id="champ-al-emoji" data-role="emoji-aliment" value="' + echapperHtml(aliment.emoji || '🍴') + '" maxlength="8" placeholder="🍎" style="width:90px;"></div></div>';
-  base += '<div class="champ"><label>Teinte de l’émoji <span id="al-teinte-valeur">' + (aliment.emojiTeinte || 0) + '°</span></label><input type="range" min="0" max="360" step="5" value="' + (aliment.emojiTeinte || 0) + '" id="champ-al-emoji-teinte" data-role="teinte-aliment"></div>';
+
+  base += '<div class="champ"><label>Émoji</label>';
+  base += '<div class="ligne" style="align-items:center;gap:10px;">';
+  base += '<span id="al-emoji-apercu" style="display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;font-size:2rem;transform:scale(' + ((aliment.emojiTaille || 100) / 100) + ');transform-origin:center;filter:hue-rotate(' + (aliment.emojiTeinte || 0) + 'deg) saturate(' + ((aliment.emojiSaturation || 130) / 100) + ') brightness(' + ((aliment.emojiLuminosite || 100) / 100) + ');">' + echapperHtml(aliment.emoji || '🍴') + '</span>';
+  base += '<input type="text" id="champ-al-emoji" data-role="emoji-aliment" value="' + echapperHtml(aliment.emoji || '🍴') + '" maxlength="8" placeholder="🍎" style="width:90px;">';
+  base += '</div></div>';
+
+  base += '<div class="champ"><label>Teinte <span id="al-teinte-valeur">' + (aliment.emojiTeinte || 0) + '°</span></label><input type="range" min="0" max="360" step="5" value="' + (aliment.emojiTeinte || 0) + '" id="champ-al-emoji-teinte" data-role="teinte-aliment"></div>';
+  base += '<div class="champ"><label>Taille <span id="al-taille-valeur">' + (aliment.emojiTaille || 100) + '%</span></label><input type="range" min="50" max="200" step="5" value="' + (aliment.emojiTaille || 100) + '" data-role="taille-aliment"></div>';
+  base += '<div class="champ"><label>Luminosité <span id="al-lum-valeur">' + (aliment.emojiLuminosite || 100) + '%</span></label><input type="range" min="0" max="200" step="5" value="' + (aliment.emojiLuminosite || 100) + '" data-role="lum-aliment"></div>';
+  base += '<div class="champ"><label>Saturation <span id="al-sat-valeur">' + (aliment.emojiSaturation || 130) + '%</span></label><input type="range" min="0" max="200" step="5" value="' + (aliment.emojiSaturation || 130) + '" data-role="sat-aliment"></div>';
+  
   html += sectionReglages('', base);
 
   var macros = '<div class="reglages-grille">';
@@ -298,7 +308,16 @@ function choisirAlimentSelecteur(id) {
 /* ---------- Fenêtre PLAT ---------- */
 
 var ingredientsPlatEnCours = [];
-var platEnConstruction = { id: null, nom: '', portions: 4 };
+var platEnConstruction = {
+  id: null,
+  nom: '',
+  portions: 4,
+  emoji: '🍲',
+  emojiTeinte: 0,
+  emojiTaille: 100,
+  emojiLuminosite: 100,
+  emojiSaturation: 130
+};
 
 /* Redessine seulement la liste : la fenêtre ne remonte pas, le clavier reste ouvert */
 function rendreListeIngredientsPlat() {
@@ -366,18 +385,30 @@ function enregistrerPlat(idExistant) {
     if (!(ingredientsPlatEnCours[i].quantiteGrammes > 0)) { afficherToast('Vérifie les quantités des ingrédients.'); return; }
   }
   var donnees = {
-    nom: nom,
-    portions: platEnConstruction.portions > 0 ? platEnConstruction.portions : 1,
-    emoji: (document.getElementById('champ-plat-emoji').value || '🍲').trim(),
-    emojiTeinte: parseInt(document.getElementById('champ-plat-emoji-teinte').value, 10) || 0,
-    ingredients: ingredientsPlatEnCours.map(function (l) { return { alimentId: l.alimentId, quantiteGrammes: l.quantiteGrammes }; })
+      nom: nom,
+      portions: platEnConstruction.portions > 0 ? platEnConstruction.portions : 1,
+      emoji: (document.getElementById('champ-plat-emoji').value || '🍲').trim(),
+      emojiTeinte: parseInt(document.querySelector('[data-role="teinte-plat"]').value, 10) || 0,
+      emojiTaille: parseInt(document.querySelector('[data-role="taille-plat"]').value, 10) || 100,
+      emojiLuminosite: parseInt(document.querySelector('[data-role="lum-plat"]').value, 10) || 100,
+      emojiSaturation: parseInt(document.querySelector('[data-role="sat-plat"]').value, 10) || 130,
+      ingredients: ingredientsPlatEnCours.map(function (l) {
+        return {
+          alimentId: l.alimentId,
+          quantiteGrammes: l.quantiteGrammes
+        };
+      })
   };
   if (idExistant) {
     var plat = trouverParId(etat.plats, idExistant);
     plat.nom = donnees.nom;
     plat.portions = donnees.portions;
     plat.ingredients = donnees.ingredients;
-    plat.ingredients = donnees.ingredients; plat.emoji = donnees.emoji; plat.emojiTeinte = donnees.emojiTeinte;
+    plat.emoji = donnees.emoji;
+    plat.emojiTeinte = donnees.emojiTeinte;
+    plat.emojiTaille = donnees.emojiTaille;
+    plat.emojiLuminosite = donnees.emojiLuminosite;
+    plat.emojiSaturation = donnees.emojiSaturation;
   } else {
     donnees.id = genererId();
     etat.plats.push(donnees);
@@ -538,7 +569,10 @@ function enregistrerAliment(idExistant) {
     glucidesPour100g: parseFloat(document.getElementById('champ-al-glucides').value) || 0,
     lipidesPour100g: parseFloat(document.getElementById('champ-al-lipides').value) || 0,
     emoji: (document.getElementById('champ-al-emoji').value || '🍴').trim(),
-    emojiTeinte: parseInt(document.getElementById('champ-al-emoji-teinte').value, 10) || 0
+    emojiTeinte: parseInt(document.getElementById('champ-al-emoji-teinte').value, 10) || 0,
+    emojiTaille: parseInt(document.querySelector('[data-role="taille-aliment"]').value, 10) || 100,
+    emojiLuminosite: parseInt(document.querySelector('[data-role="lum-aliment"]').value, 10) || 100,
+    emojiSaturation: parseInt(document.querySelector('[data-role="sat-aliment"]').value, 10) || 130
   };
   if (idExistant) {
     var aliment = trouverParId(etat.aliments, idExistant);
@@ -548,7 +582,11 @@ function enregistrerAliment(idExistant) {
     aliment.proteinesPour100g = donnees.proteinesPour100g;
     aliment.glucidesPour100g = donnees.glucidesPour100g;
     aliment.lipidesPour100g = donnees.lipidesPour100g;
-    aliment.emoji = donnees.emoji; aliment.emojiTeinte = donnees.emojiTeinte;
+    aliment.emoji = donnees.emoji; 
+    aliment.emojiTeinte = donnees.emojiTeinte;
+    aliment.emojiTaille = donnees.emojiTaille;
+    aliment.emojiLuminosite = donnees.emojiLuminosite;
+    aliment.emojiSaturation = donnees.emojiSaturation;
   } else {
     donnees.id = genererId();
     etat.aliments.push(donnees);
@@ -590,7 +628,18 @@ function rendreAliments() {
     for (var i = 0; i < alimentsDuGroupe.length; i++) {
       var al = alimentsDuGroupe[i];
       html += '<li class="carte" data-action="editer-aliment" data-id="' + al.id + '">';
-      html += '<div class="ligne"><strong>' + echapperHtml(al.nom) + '</strong></div>';
+      
+      var emojiAl = al.emoji || '🍴';
+      var tailleAl = typeof al.emojiTaille !== 'undefined' ? al.emojiTaille : 100;
+      var teinteAl = typeof al.emojiTeinte !== 'undefined' ? al.emojiTeinte : 0;
+      var luminositeAl = typeof al.emojiLuminosite !== 'undefined' ? al.emojiLuminosite : 100;
+      var saturationAl = typeof al.emojiSaturation !== 'undefined' ? al.emojiSaturation : 130;
+
+      html += '<div class="ligne"><strong>';
+      html += '<span style="display:inline-flex;align-items:center;justify-content:center;transform:scale(' + (tailleAl / 100) + ');transform-origin:center;filter:hue-rotate(' + teinteAl + 'deg) brightness(' + (luminositeAl / 100) + ') saturate(' + (saturationAl / 100) + ');">' + echapperHtml(emojiAl) + '</span> ';
+      html += echapperHtml(al.nom);
+      html += '</strong></div>';
+
       html += '<div class="texte-att donnee-num" style="margin-top:4px;">' + al.caloriesPour100g + ' kcal · P ' + al.proteinesPour100g + 'g · G ' + al.glucidesPour100g + 'g · L ' + al.lipidesPour100g + 'g (/100g)</div>';
       html += '</li>';
     }
@@ -737,12 +786,30 @@ function ouvrirFormulairePlat(idPlat) {
   }
   var plat = idPlat ? trouverParId(etat.plats, idPlat) : null;
   if (plat) {
-    platEnConstruction = { id: plat.id, nom: plat.nom, portions: plat.portions };
+    platEnConstruction = {
+      id: plat.id,
+      nom: plat.nom,
+      portions: plat.portions,
+      emoji: plat.emoji || '🍲',
+      emojiTeinte: plat.emojiTeinte || 0,
+      emojiTaille: plat.emojiTaille || 100,
+      emojiLuminosite: plat.emojiLuminosite || 100,
+      emojiSaturation: plat.emojiSaturation || 130
+    };
     ingredientsPlatEnCours = plat.ingredients.map(function (l) {
       return { alimentId: l.alimentId, quantiteGrammes: l.quantiteGrammes };
     });
   } else {
-    platEnConstruction = { id: null, nom: '', portions: 4 };
+    platEnConstruction = {
+      id: null,
+      nom: '',
+      portions: 4,
+      emoji: '🍲',
+      emojiTeinte: 0,
+      emojiTaille: 100,
+      emojiLuminosite: 100,
+      emojiSaturation: 130
+    };
     ingredientsPlatEnCours = [];
   }
   rendreFormulairePlat();
@@ -754,8 +821,20 @@ function rendreFormulairePlat(sens) {
   var html = '<div class="modal-entete"><h2>' + (estModif ? 'Modifier le plat' : 'Nouveau plat') + '</h2><button class="bouton-fermer" data-action="fermer-modal">&times;</button></div>';
 
   var base = '<div class="champ"><label>Nom du plat</label><input type="text" id="champ-plat-nom" data-role="plat-nom" value="' + echapperHtml(p.nom) + '" placeholder="ex. Curry de lentilles"></div>';
-  base += '<div class="champ"><label>Émoji</label><div class="ligne" style="align-items:center;gap:10px;"><span id="plat-emoji-apercu" style="font-size:2rem;filter:hue-rotate(' + (p.emojiTeinte || 0) + 'deg) saturate(1.3);">' + echapperHtml(p.emoji || '🍲') + '</span><input type="text" id="champ-plat-emoji" data-role="emoji-plat" value="' + echapperHtml(p.emoji || '🍲') + '" maxlength="8" style="width:90px;"></div></div>';
-  base += '<div class="champ"><label>Teinte <span id="plat-teinte-valeur">' + (p.emojiTeinte || 0) + '°</span></label><input type="range" min="0" max="360" step="5" value="' + (p.emojiTeinte || 0) + '" id="champ-plat-emoji-teinte" data-role="teinte-plat"></div>';
+
+  base += '<div class="champ"><label>Émoji</label><div class="ligne" style="align-items:center;gap:10px;">';
+  base += '<span id="plat-emoji-apercu" style="display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;font-size:2rem;transform:scale(' + ((p.emojiTaille || 100) / 100) + ');transform-origin:center;filter:hue-rotate(' + (p.emojiTeinte || 0) + 'deg) saturate(' + ((p.emojiSaturation || 130) / 100) + ') brightness(' + ((p.emojiLuminosite || 100) / 100) + ');">' + echapperHtml(p.emoji || '🍲') + '</span>';
+  base += '<input type="text" id="champ-plat-emoji" data-role="emoji-plat" value="' + echapperHtml(p.emoji || '🍲') + '" maxlength="8" style="width:90px;">';
+  base += '</div></div>';
+
+  base += '<div class="champ"><label>Teinte <span id="plat-teinte-valeur">' + (p.emojiTeinte || 0) + '°</span></label><input type="range" min="0" max="360" step="5" id="champ-plat-emoji-teinte" data-role="teinte-plat" value="' + (p.emojiTeinte || 0) + '"></div>';
+
+  base += '<div class="champ"><label>Taille <span id="plat-taille-valeur">' + (p.emojiTaille || 100) + '%</span></label><input type="range" min="50" max="200" step="5" data-role="taille-plat" value="' + (p.emojiTaille || 100) + '"></div>';
+
+  base += '<div class="champ"><label>Luminosité <span id="plat-lum-valeur">' + (p.emojiLuminosite || 100) + '%</span></label><input type="range" min="0" max="200" step="5" data-role="lum-plat" value="' + (p.emojiLuminosite || 100) + '"></div>';
+
+  base += '<div class="champ"><label>Saturation <span id="plat-sat-valeur">' + (p.emojiSaturation || 130) + '%</span></label><input type="range" min="0" max="200" step="5" data-role="sat-plat" value="' + (p.emojiSaturation || 130) + '"></div>';
+
   base += '<div class="champ"><label>Nombre de portions</label><div class="stepper-ligne">';
   base += '<button class="stepper-btn" data-action="plat-portions-delta" data-delta="-0.5">&minus;</button>';
   base += '<input type="number" inputmode="decimal" step="0.5" min="0.5" id="champ-plat-portions" data-role="plat-portions" value="' + p.portions + '">';
@@ -801,7 +880,18 @@ function rendrePlats() {
     var plat = platsTries[i];
     var macrosPortion = calculerMacrosPortionPlat(plat);
     html += '<li class="carte" data-action="editer-plat" data-id="' + plat.id + '">';
-    html += '<div class="ligne"><strong>' + echapperHtml(plat.nom) + '</strong><span class="texte-att">' + plat.portions + ' portion(s)</span></div>';
+    
+    var emojiPlat = plat.emoji || '🍲';
+    var taillePlat = typeof plat.emojiTaille !== 'undefined' ? plat.emojiTaille : 100;
+    var teintePlat = typeof plat.emojiTeinte !== 'undefined' ? plat.emojiTeinte : 0;
+    var luminositePlat = typeof plat.emojiLuminosite !== 'undefined' ? plat.emojiLuminosite : 100;
+    var saturationPlat = typeof plat.emojiSaturation !== 'undefined' ? plat.emojiSaturation : 130;
+
+    html += '<div class="ligne"><strong>';
+    html += '<span style="display:inline-flex;align-items:center;justify-content:center;transform:scale(' + (taillePlat / 100) + ');transform-origin:center;filter:hue-rotate(' + teintePlat + 'deg) brightness(' + (luminositePlat / 100) + ') saturate(' + (saturationPlat / 100) + ');">' + echapperHtml(emojiPlat) + '</span> ';
+    html += echapperHtml(plat.nom);
+    html += '</strong><span class="texte-att">' + plat.portions + ' portion(s)</span></div>';
+
     html += '<div class="texte-att donnee-num" style="margin-top:4px;">Par portion : ' + Math.round(macrosPortion.calories) + ' kcal · P ' + macrosPortion.proteines.toFixed(1) + 'g · G ' + macrosPortion.glucides.toFixed(1) + 'g · L ' + macrosPortion.lipides.toFixed(1) + 'g</div>';
     html += '</li>';
   }
@@ -878,7 +968,7 @@ var TYPES_REPAS = ['Petit déjeuner', 'Encas', 'Déjeuner', 'Goûter', 'Dîner']
 var ajoutsSession = { total: 0, parCle: {} };
 var ICONES_CAT = {
   'Protéines végétales': '🌱', 'Céréales et féculents': '🌾', 'Fruits': '🍎', 'Légumes': '🍅',
-  'Matières grasses': '🌰', 'Produits laitiers végétaux': '🍼', 'Autre': '🍴'
+  'Matières grasses': '🌰', 'Produits laitiers végétal': '🍼', 'Autre': '🍴'
 };
 
 function repasDuJour(dateISO) {
@@ -1014,13 +1104,18 @@ function enregistrerOrdreJournal() {
 /* ---------- Galeries ---------- */
 
 function tuileGalerie(type, item) {
-  var icone = (type === 'plat') ? (item.emoji || '🍲') : (item.emoji || '🍴');
+  var icone = item.emoji || (type === 'plat' ? '🍲' : '🍴');
   var teinte = item.emojiTeinte || 0;
+  var taille = item.emojiTaille || 100;
+  var luminosite = item.emojiLuminosite || 100;
+  var saturation = item.emojiSaturation || 130;
   var n = ajoutsSession.parCle[type + '_' + item.id] || 0;
 
   return '<button type="button" class="galerie-tuile" data-gal-type="' + type + '" data-gal-id="' + item.id + '">' +
     '<span class="galerie-carre">' +
-      '<span class="galerie-icone" style="filter:hue-rotate(' + teinte + 'deg) saturate(1.3);">' + echapperHtml(icone) + '</span>' +
+      '<span class="galerie-icone" style="display:inline-flex;align-items:center;justify-content:center;transform:scale(' + (taille / 100) + ');transform-origin:center;filter:hue-rotate(' + teinte + 'deg) saturate(' + (saturation / 100) + ') brightness(' + (luminosite / 100) + ');">' +
+        echapperHtml(icone) +
+      '</span>' +
       '<span class="galerie-nom">' + echapperHtml(item.nom) + '</span>' +
       '<i class="galerie-badge"' + (n ? '' : ' style="display:none;"') + '>×' + n + '</i>' +
     '</span></button>';

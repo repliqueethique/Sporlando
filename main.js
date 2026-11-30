@@ -268,6 +268,67 @@ ajouterEcouteurClicDelegue(document.body, function (cible) {
   if (action === 'ouvrir-etirement') { ouvrirSeanceEtirement(); return; }
 });
 
+document.body.addEventListener('input', function (evt) {
+  var role = evt.target.getAttribute && evt.target.getAttribute('data-role');
+  if (!role) return;
+
+  if (role === 'emoji-aliment') {
+    var ea = document.getElementById('al-emoji-apercu');
+    if (ea) ea.textContent = evt.target.value || '🍴';
+  }
+
+  if (/^(teinte|taille|lum|sat)-aliment$/.test(role)) {
+    var ea = document.getElementById('al-emoji-apercu');
+    var teinte = document.querySelector('[data-role="teinte-aliment"]');
+    var taille = document.querySelector('[data-role="taille-aliment"]');
+    var lum = document.querySelector('[data-role="lum-aliment"]');
+    var sat = document.querySelector('[data-role="sat-aliment"]');
+
+    if (ea) {
+      ea.style.filter = 'hue-rotate(' + (teinte.value || 0) + 'deg) saturate(' + ((sat.value || 130) / 100) + ') brightness(' + ((lum.value || 100) / 100) + ')';
+      ea.style.transform = 'scale(' + ((taille.value || 100) / 100) + ')';
+    }
+
+    var t = document.getElementById('al-teinte-valeur');
+    var s = document.getElementById('al-taille-valeur');
+    var l = document.getElementById('al-lum-valeur');
+    var c = document.getElementById('al-sat-valeur');
+
+    if (t) t.textContent = teinte.value + '°';
+    if (s) s.textContent = taille.value + '%';
+    if (l) l.textContent = lum.value + '%';
+    if (c) c.textContent = sat.value + '%';
+  }
+
+  if (role === 'emoji-plat') {
+    var ep = document.getElementById('plat-emoji-apercu');
+    if (ep) ep.textContent = evt.target.value || '🍲';
+  }
+
+  if (/^(teinte|taille|lum|sat)-plat$/.test(role)) {
+    var ep = document.getElementById('plat-emoji-apercu');
+    var teinteP = document.querySelector('[data-role="teinte-plat"]');
+    var tailleP = document.querySelector('[data-role="taille-plat"]');
+    var lumP = document.querySelector('[data-role="lum-plat"]');
+    var satP = document.querySelector('[data-role="sat-plat"]');
+
+    if (ep) {
+      ep.style.filter = 'hue-rotate(' + (teinteP.value || 0) + 'deg) saturate(' + ((satP.value || 130) / 100) + ') brightness(' + ((lumP.value || 100) / 100) + ')';
+      ep.style.transform = 'scale(' + ((tailleP.value || 100) / 100) + ')';
+    }
+
+    var tP = document.getElementById('plat-teinte-valeur');
+    var sP = document.getElementById('plat-taille-valeur');
+    var lP = document.getElementById('plat-lum-valeur');
+    var cP = document.getElementById('plat-sat-valeur');
+
+    if (tP) tP.textContent = teinteP.value + '°';
+    if (sP) sP.textContent = tailleP.value + '%';
+    if (lP) lP.textContent = lumP.value + '%';
+    if (cP) cP.textContent = satP.value + '%';
+  }
+}, false);
+
 document.body.addEventListener('change', function (evt) {
   var role = evt.target.getAttribute && evt.target.getAttribute('data-role');
   if (role === 'live-poids' || role === 'live-reps' || role === 'live-note' || role === 'live-distance') {
