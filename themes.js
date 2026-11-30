@@ -1436,7 +1436,7 @@ function appliquerTheme() {
 /* ============================================================
    PARALLAXE DU FOND
    ============================================================ */
-var INDEX_PAGES_FOND = { accueil: 0, seance: 1, nutrition: 2, bibliotheque: 3, historique: 4 };
+var INDEX_PAGES_FOND = { accueil: 0, seance: 1, etat: 2, nutrition: 3, bibliotheque: 4, historique: 5 };
 var DECALAGE_PAGE_PX = 24;       /* décalage horizontal par onglet */
 var VITESSE_SCROLL_FOND = 0.5;  /* 0 = fond immobile, 1 = suit le contenu */
 var PERIODE_MOTIF_PX = 240;      /* ne pas changer */
