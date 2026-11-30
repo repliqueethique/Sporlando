@@ -1014,11 +1014,16 @@ function enregistrerOrdreJournal() {
 /* ---------- Galeries ---------- */
 
 function tuileGalerie(type, item) {
-  var icone = (type === 'plat') ? '🍲' : (ICONES_CAT[item.categorie] || '🍴');
+  var icone = (type === 'plat') ? (item.emoji || '🍲') : (item.emoji || '🍴');
+  var teinte = item.emojiTeinte || 0;
   var n = ajoutsSession.parCle[type + '_' + item.id] || 0;
-  return '<button type="button" class="galerie-tuile" data-gal-type="' + type + '" data-gal-id="' + item.id + '"><span class="galerie-carre">' +
-    '<span class="galerie-icone">' + icone + '</span><span class="galerie-nom">' + echapperHtml(item.nom) + '</span>' +
-    '<i class="galerie-badge"' + (n ? '' : ' style="display:none;"') + '>×' + n + '</i></span></button>';
+
+  return '<button type="button" class="galerie-tuile" data-gal-type="' + type + '" data-gal-id="' + item.id + '">' +
+    '<span class="galerie-carre">' +
+      '<span class="galerie-icone" style="filter:hue-rotate(' + teinte + 'deg) saturate(1.3);">' + echapperHtml(icone) + '</span>' +
+      '<span class="galerie-nom">' + echapperHtml(item.nom) + '</span>' +
+      '<i class="galerie-badge"' + (n ? '' : ' style="display:none;"') + '>×' + n + '</i>' +
+    '</span></button>';
 }
 
 function htmlGalerie(type, liste) {
