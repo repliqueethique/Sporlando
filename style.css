@@ -3504,3 +3504,36 @@ main::after {
   padding: 0;
   flex-shrink: 0;
 }
+
+/* Appliquer les variables de thème aux modales d'aliments et plats */
+.modal-contenu {
+  background-color: var(--couleur-carte) !important;
+  border-color: var(--couleur-bordure) !important;
+  color: var(--couleur-texte) !important;
+}
+
+/* Titres et en-têtes dans la modale */
+.modal-entete h2 {
+  color: var(--couleur-texte-titre);
+  text-shadow: var(--effet-texte);
+}
+
+/* Champs de saisie à l'intérieur des modales */
+.modal-contenu .champ input,
+.modal-contenu .champ select,
+.modal-contenu .champ textarea {
+  background-color: var(--couleur-carte-creux);
+  border-color: var(--couleur-bordure);
+  color: var(--couleur-texte);
+}
+
+.modal-contenu .champ input:focus,
+.modal-contenu .champ select:focus {
+  border-color: var(--couleur-turquoise);
+  box-shadow: 0 0 14px -4px var(--couleur-turquoise);
+}
+
+input[type="range"] {
+  touch-action: pan-y; /* Empêche le focus intempestif et privilégie le glissement horizontal */
+}
+
