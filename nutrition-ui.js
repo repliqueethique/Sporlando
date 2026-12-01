@@ -378,37 +378,50 @@ function retirerIngredientPlat(index) {
 }
 
 function enregistrerPlat(idExistant) {
-  var nom = platEnConstruction.nom.trim();
+  var champNom = document.getElementById('champ-plat-nom');
+  var nom = (champNom ? champNom.value : platEnConstruction.nom || '').trim();
   if (!nom) { afficherToast('Le nom du plat est obligatoire.'); return; }
   if (ingredientsPlatEnCours.length === 0) { afficherToast('Ajoute au moins un ingrédient.'); return; }
   for (var i = 0; i < ingredientsPlatEnCours.length; i++) {
     if (!(ingredientsPlatEnCours[i].quantiteGrammes > 0)) { afficherToast('Vérifie les quantités des ingrédients.'); return; }
   }
+
+  var champPortions = document.getElementById('champ-plat-portions');
+  var portionsVal = champPortions ? lireNombre(champPortions.value) : platEnConstruction.portions;
+  var champEmoji = document.getElementById('champ-plat-emoji');
+  var elTeinte = document.querySelector('[data-role="teinte-plat"]');
+  var elTaille = document.querySelector('[data-role="taille-plat"]');
+  var elLum = document.querySelector('[data-role="lum-plat"]');
+  var elSat = document.querySelector('[data-role="sat-plat"]');
+
   var donnees = {
-      nom: nom,
-      portions: platEnConstruction.portions > 0 ? platEnConstruction.portions : 1,
-      emoji: (document.getElementById('champ-plat-emoji').value || '🍲').trim(),
-      emojiTeinte: parseInt(document.querySelector('[data-role="teinte-plat"]').value, 10) || 0,
-      emojiTaille: parseInt(document.querySelector('[data-role="taille-plat"]').value, 10) || 100,
-      emojiLuminosite: parseInt(document.querySelector('[data-role="lum-plat"]').value, 10) || 100,
-      emojiSaturation: parseInt(document.querySelector('[data-role="sat-plat"]').value, 10) || 130,
-      ingredients: ingredientsPlatEnCours.map(function (l) {
-        return {
-          alimentId: l.alimentId,
-          quantiteGrammes: l.quantiteGrammes
-        };
-      })
+    nom: nom,
+    portions: portionsVal > 0 ? portionsVal : 1,
+    emoji: (champEmoji && champEmoji.value ? champEmoji.value : (platEnConstruction.emoji || '🍲')).trim(),
+    emojiTeinte: elTeinte ? (parseInt(elTeinte.value, 10) || 0) : (platEnConstruction.emojiTeinte || 0),
+    emojiTaille: elTaille ? (parseInt(elTaille.value, 10) || 100) : (platEnConstruction.emojiTaille || 100),
+    emojiLuminosite: elLum ? (parseInt(elLum.value, 10) || 100) : (platEnConstruction.emojiLuminosite || 100),
+    emojiSaturation: elSat ? (parseInt(elSat.value, 10) || 0) : (typeof platEnConstruction.emojiSaturation !== 'undefined' ? platEnConstruction.emojiSaturation : 130),
+    ingredients: ingredientsPlatEnCours.map(function (l) {
+      return {
+        alimentId: l.alimentId,
+        quantiteGrammes: l.quantiteGrammes
+      };
+    })
   };
+
   if (idExistant) {
     var plat = trouverParId(etat.plats, idExistant);
-    plat.nom = donnees.nom;
-    plat.portions = donnees.portions;
-    plat.ingredients = donnees.ingredients;
-    plat.emoji = donnees.emoji;
-    plat.emojiTeinte = donnees.emojiTeinte;
-    plat.emojiTaille = donnees.emojiTaille;
-    plat.emojiLuminosite = donnees.emojiLuminosite;
-    plat.emojiSaturation = donnees.emojiSaturation;
+    if (plat) {
+      plat.nom = donnees.nom;
+      plat.portions = donnees.portions;
+      plat.ingredients = donnees.ingredients;
+      plat.emoji = donnees.emoji;
+      plat.emojiTeinte = donnees.emojiTeinte;
+      plat.emojiTaille = donnees.emojiTaille;
+      plat.emojiLuminosite = donnees.emojiLuminosite;
+      plat.emojiSaturation = donnees.emojiSaturation;
+    }
   } else {
     donnees.id = genererId();
     etat.plats.push(donnees);
