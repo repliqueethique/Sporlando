@@ -14,11 +14,32 @@ if ('serviceWorker' in navigator) {
   });
 }
 
+// Fonction globale pour désactiver le clavier lors de l'utilisation d'un range slider
+function attacherFermetureClavierSliders(conteneur) {
+  var racine = conteneur || document;
+  racine.querySelectorAll('input[type="range"]').forEach(function (slider) {
+    if (slider.dataset.clavierBind === '1') return;
+    slider.dataset.clavierBind = '1';
+
+    var retirerFocusClavier = function () {
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+    };
+
+    slider.addEventListener('touchstart', retirerFocusClavier, { passive: true });
+    slider.addEventListener('mousedown', retirerFocusClavier);
+  });
+}
+
 window.addEventListener('DOMContentLoaded', function () {
   var params = new URLSearchParams(window.location.search);
   if (params.get('action') === 'ressenti') {
     allerVersRessentiJour();
   }
+
+  // Appliquer le détachement de focus sur les sliders au chargement
+  attacherFermetureClavierSliders();
 });
 
 /* ============================================================
@@ -268,10 +289,14 @@ ajouterEcouteurClicDelegue(document.body, function (cible) {
   if (action === 'ouvrir-etirement') { ouvrirSeanceEtirement(); return; }
 });
 
+/* ============================================================
+   GESTION DES APERÇUS EMOJI (ALIMENTS & PLATS)
+   ============================================================ */
 document.body.addEventListener('input', function (evt) {
   var role = evt.target.getAttribute && evt.target.getAttribute('data-role');
   if (!role) return;
 
+  // Aliments
   if (role === 'emoji-aliment') {
     var ea = document.getElementById('al-emoji-apercu');
     if (ea) ea.textContent = evt.target.value || '🍴';
@@ -284,9 +309,9 @@ document.body.addEventListener('input', function (evt) {
     var lum = document.querySelector('[data-role="lum-aliment"]');
     var sat = document.querySelector('[data-role="sat-aliment"]');
 
-    if (ea) {
-      ea.style.filter = 'hue-rotate(' + (teinte.value || 0) + 'deg) saturate(' + ((sat.value || 130) / 100) + ') brightness(' + ((lum.value || 100) / 100) + ')';
-      ea.style.transform = 'scale(' + ((taille.value || 100) / 100) + ')';
+    if (ea && teinte && taille && lum && sat) {
+      ea.style.filter = 'hue-rotate(' + teinte.value + 'deg) saturate(' + (sat.value / 100) + ') brightness(' + (lum.value / 100) + ')';
+      ea.style.transform = 'scale(' + (taille.value / 100) + ')';
     }
 
     var t = document.getElementById('al-teinte-valeur');
@@ -300,6 +325,7 @@ document.body.addEventListener('input', function (evt) {
     if (c) c.textContent = sat.value + '%';
   }
 
+  // Plats
   if (role === 'emoji-plat') {
     var ep = document.getElementById('plat-emoji-apercu');
     if (ep) ep.textContent = evt.target.value || '🍲';
@@ -312,9 +338,9 @@ document.body.addEventListener('input', function (evt) {
     var lumP = document.querySelector('[data-role="lum-plat"]');
     var satP = document.querySelector('[data-role="sat-plat"]');
 
-    if (ep) {
-      ep.style.filter = 'hue-rotate(' + (teinteP.value || 0) + 'deg) saturate(' + ((satP.value || 130) / 100) + ') brightness(' + ((lumP.value || 100) / 100) + ')';
-      ep.style.transform = 'scale(' + ((tailleP.value || 100) / 100) + ')';
+    if (ep && teinteP && tailleP && lumP && satP) {
+      ep.style.filter = 'hue-rotate(' + teinteP.value + 'deg) saturate(' + (satP.value / 100) + ') brightness(' + (lumP.value / 100) + ')';
+      ep.style.transform = 'scale(' + (tailleP.value / 100) + ')';
     }
 
     var tP = document.getElementById('plat-teinte-valeur');
@@ -397,9 +423,7 @@ document.body.addEventListener('input', function (evt) {
   if (!role) { return; }
   if (role === 'macro-aliment') { majHintKcalAliment(); }
   if (role === 'emoji-aliment') { var ea = document.getElementById('al-emoji-apercu'); if (ea) { ea.textContent = evt.target.value || '🍴'; } }
-  if (role === 'teinte-aliment') { var ea = document.getElementById('al-emoji-apercu'); var et = document.getElementById('al-teinte-valeur'); if (ea) { ea.style.filter = 'hue-rotate(' + evt.target.value + 'deg) saturate(1.3)'; } if (et) { et.textContent = evt.target.value + '°'; } }
   if (role === 'emoji-plat') { var ep = document.getElementById('plat-emoji-apercu'); if (ep) { ep.textContent = evt.target.value || '🍲'; } }
-  if (role === 'teinte-plat') { var ep = document.getElementById('plat-emoji-apercu'); var pt = document.getElementById('plat-teinte-valeur'); if (ep) { ep.style.filter = 'hue-rotate(' + evt.target.value + 'deg) saturate(1.3)'; } if (pt) { pt.textContent = evt.target.value + '°'; } }
   if (role === 'plat-nom') { platEnConstruction.nom = evt.target.value; }
   if (role === 'plat-portions') { platEnConstruction.portions = lireNombre(evt.target.value); majApercuPlat(); }
   if (role === 'plat-qte') {
