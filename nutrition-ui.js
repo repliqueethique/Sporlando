@@ -66,6 +66,12 @@ function champMacro(libelle, unite, id, valeur, couleur) {
     '<input type="number" inputmode="decimal" step="0.1" min="0" id="' + id + '" data-role="macro-aliment" value="' + echapperHtml(valeur) + '" placeholder="0"></div>';
 }
 
+function quantiteParDefautAliment(id) {
+  var al = trouverParId(etat.aliments, id);
+  if (al && al.portionDefaut > 0) { return al.portionDefaut; }
+  return derniereQuantiteAliment(id) || 100;
+}
+
 function ouvrirFormulaireAliment(idAliment) {
   var aliment = idAliment ? trouverParId(etat.aliments, idAliment) : null;
   var estModif = !!aliment;
@@ -101,6 +107,9 @@ function ouvrirFormulaireAliment(idAliment) {
   macros += champMacro('Lipides', 'g', 'champ-al-lipides', aliment.lipidesPour100g, 'var(--couleur-nutrition)');
   macros += '</div><div id="al-hint-kcal" class="reglages-note"></div>';
   html += sectionReglages('Pour 100 g', macros);
+  var portion = '<div class="champ"><label>Portion par défaut (g)</label><input type="number" inputmode="decimal" step="1" min="0" id="champ-al-portion" value="' + (aliment.portionDefaut || '') + '" placeholder="ex. 100 pour une banane"></div>';
+  portion += '<p class="reglages-note">Quantité proposée quand tu touches l\'aliment. Vide = dernière quantité utilisée.</p>';
+  html += sectionReglages('Portion', portion);
 
   if (estModif) {
     var nbPlats = etat.plats.filter(function (p) {
@@ -298,7 +307,7 @@ function choisirAlimentSelecteur(id) {
     return;
   }
   journalEnConstruction.alimentId = id;
-  journalEnConstruction.quantite = derniereQuantiteAliment(id) || 100;   /* reprend la dernière quantité utilisée */
+  journalEnConstruction.quantite = quantiteParDefautAliment(id);
   rendreEtapeQuantiteJournal('avant');
 }
 
@@ -640,6 +649,7 @@ function enregistrerAliment(idExistant) {
     proteinesPour100g: parseFloat(document.getElementById('champ-al-proteines').value) || 0,
     glucidesPour100g: parseFloat(document.getElementById('champ-al-glucides').value) || 0,
     lipidesPour100g: parseFloat(document.getElementById('champ-al-lipides').value) || 0,
+    portionDefaut: parseFloat(document.getElementById('champ-al-portion').value) || 0,
     emoji: (document.getElementById('champ-al-emoji').value || '🍴').trim(),
     emojiTeinte: parseInt(document.getElementById('champ-al-emoji-teinte').value, 10) || 0,
     emojiTaille: parseInt(document.querySelector('[data-role="taille-aliment"]').value, 10) || 100,
@@ -654,6 +664,7 @@ function enregistrerAliment(idExistant) {
     aliment.proteinesPour100g = donnees.proteinesPour100g;
     aliment.glucidesPour100g = donnees.glucidesPour100g;
     aliment.lipidesPour100g = donnees.lipidesPour100g;
+    aliment.portionDefaut = donnees.portionDefaut;
     aliment.emoji = donnees.emoji; 
     aliment.emojiTeinte = donnees.emojiTeinte;
     aliment.emojiTaille = donnees.emojiTaille;
@@ -1215,7 +1226,7 @@ function ajoutRapideGalerie(el) {
     if (!etat.journalAlimentaire[date]) { etat.journalAlimentaire[date] = []; }
     var entree;
     if (type === 'plat') { entree = { id: genererId(), type: 'plat', platId: id, portions: 1 }; }
-    else { entree = { id: genererId(), type: 'aliment', alimentId: id, quantiteGrammes: derniereQuantiteAliment(id) || 100 }; }
+    else { entree = { id: genererId(), type: 'aliment', alimentId: id, quantiteGrammes: quantiteParDefautAliment(id) }; }
     if (journalEnConstruction.repasId) { entree.repasId = journalEnConstruction.repasId; }
     etat.journalAlimentaire[date].push(entree);
     sauvegarderEtat();
