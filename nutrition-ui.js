@@ -189,7 +189,7 @@ function dessinerListeSelecteurAliment(filtre) {
   var zone = document.getElementById('selecteur-aliment-liste');
   if (!zone) { return; }
   if (etat.aliments.length === 0) { zone.innerHTML = '<div class="etat-vide">Aucun aliment dans la bibliothèque.</div>'; return; }
-  var galerie = (selecteurAliment.mode === 'journal');
+  var galerie = (selecteurAliment.mode !== 'plat-changer');
   var mots = normaliserTexteRecherche((filtre || '').trim()).split(/\s+/);
   var recherche = mots.join('') !== '';
   var html = '', i;
@@ -261,12 +261,12 @@ function brancherRechercheAliment() {
 function majBoutonTermineSelecteur() {
   var b = document.getElementById('selecteur-aliment-termine');
   if (!b) { return; }
-  var n = ingredientsPlatEnCours.length;
-  b.innerHTML = n === 0 ? 'Terminé' : 'Terminé · ' + n + ' ingrédient' + (n > 1 ? 's' : '');
+  var n = ajoutsSession.total;
+  b.innerHTML = n === 0 ? 'Terminé' : 'Terminé · ' + n + ' ajouté' + (n > 1 ? 's' : '');
 }
 
 /* mode : 'plat-ajout' (plusieurs à la suite) ou 'plat-changer' (remplace l'ingrédient n° index) */
-function ouvrirSelecteurAliment(mode, index) {
+function ouvrirSelecteurAliment(mode, index, sens) {
   selecteurAliment = { mode: mode, index: (index === undefined ? -1 : index) };
   categorieSelecteurOuverte = '';
   if (mode === 'plat-changer' && ingredientsPlatEnCours[selecteurAliment.index]) {   /* ouvre la catégorie de l'aliment à remplacer */
@@ -275,10 +275,11 @@ function ouvrirSelecteurAliment(mode, index) {
   }
   var multi = (mode === 'plat-ajout');
   var html = '<div class="modal-entete"><div class="modal-entete-gauche"><button class="bouton-retour" data-action="selecteur-aliment-retour">&#8249;</button><h2>' + (multi ? 'Ajouter des ingrédients' : 'Changer d\'aliment') + '</h2></div><button class="bouton-fermer" data-action="fermer-modal">&times;</button></div>';
+  if (multi) { html += '<p class="reglages-note" style="margin:-6px 2px 12px;">Touche pour ajouter · maintiens pour choisir la quantité</p>'; }
   html += '<div class="selecteur-recherche"><input type="search" id="champ-selecteur-aliment" placeholder="Rechercher un aliment" autocomplete="off"></div>';
   html += '<div id="selecteur-aliment-liste"></div>';
   if (multi) { html += '<div class="modal-pied"><button class="btn btn-plein btn-bloc" id="selecteur-aliment-termine" data-action="selecteur-aliment-retour"></button></div>'; }
-  ouvrirModal(html, 'avant');
+  ouvrirModal(html, sens || 'avant');
   dessinerListeSelecteurAliment('');
   brancherRechercheAliment();
   majBoutonTermineSelecteur();
@@ -287,12 +288,8 @@ function ouvrirSelecteurAliment(mode, index) {
 function choisirAlimentSelecteur(id) {
   var mode = selecteurAliment.mode, i;
   if (mode === 'plat-ajout') {
-    var pos = -1;
-    for (i = 0; i < ingredientsPlatEnCours.length; i++) { if (ingredientsPlatEnCours[i].alimentId === id) { pos = i; } }
-    if (pos === -1) { ingredientsPlatEnCours.push({ alimentId: id, quantiteGrammes: 100 }); } else { ingredientsPlatEnCours.splice(pos, 1); }
-    var lignes = document.querySelectorAll('.selecteur-ligne[data-id="' + id + '"]');
-    for (i = 0; i < lignes.length; i++) { lignes[i].classList.toggle('selecteur-ligne-active', pos === -1); }
-    majBoutonTermineSelecteur();
+    ingredientPlatEnConstruction = { alimentId: id, quantite: derniereQuantiteAliment(id) || 100 };
+    rendreEtapeQuantitePlat('avant');
     return;
   }
   if (mode === 'plat-changer') {
@@ -303,6 +300,64 @@ function choisirAlimentSelecteur(id) {
   journalEnConstruction.alimentId = id;
   journalEnConstruction.quantite = derniereQuantiteAliment(id) || 100;   /* reprend la dernière quantité utilisée */
   rendreEtapeQuantiteJournal('avant');
+}
+
+/* ---------- Ingrédient de plat : ajout et quantité ---------- */
+
+var ingredientPlatEnConstruction = { alimentId: null, quantite: 100 };
+
+/* si l'aliment est déjà dans le plat, on augmente sa quantité */
+function ajouterIngredientAuPlat(id, quantite) {
+  for (var i = 0; i < ingredientsPlatEnCours.length; i++) {
+    if (ingredientsPlatEnCours[i].alimentId === id) { ingredientsPlatEnCours[i].quantiteGrammes += quantite; return; }
+  }
+  ingredientsPlatEnCours.push({ alimentId: id, quantiteGrammes: quantite });
+}
+
+function htmlChipsPlatIng() {
+  var valeurs = [50, 100, 150, 200, 250], h = '';
+  for (var i = 0; i < valeurs.length; i++) {
+    h += '<button class="chip-rapide' + (valeurs[i] === ingredientPlatEnConstruction.quantite ? ' chip-actif' : '') + '" data-action="plat-ing-chip" data-valeur="' + valeurs[i] + '">' + valeurs[i] + ' g</button>';
+  }
+  return h;
+}
+
+function majApercuPlatIng() {
+  var zone = document.getElementById('plat-ing-apercu');
+  var al = trouverParId(etat.aliments, ingredientPlatEnConstruction.alimentId);
+  if (zone && al) { zone.innerHTML = 'Total · ' + texteMacros(macrosAliment(al, ingredientPlatEnConstruction.quantite)); }
+}
+
+function appliquerChipPlatIng(valeur) {
+  ingredientPlatEnConstruction.quantite = valeur;
+  var champ = document.getElementById('champ-plat-ing-valeur');
+  if (champ) { champ.value = valeur; }
+  var zone = document.getElementById('plat-ing-chips');
+  if (zone) { zone.innerHTML = htmlChipsPlatIng(); }
+  majApercuPlatIng();
+}
+
+function rendreEtapeQuantitePlat(sens) {
+  var al = trouverParId(etat.aliments, ingredientPlatEnConstruction.alimentId);
+  if (!al) { ouvrirSelecteurAliment('plat-ajout', -1, 'arriere'); return; }
+  var html = '<div class="modal-entete"><div class="modal-entete-gauche"><button class="bouton-retour" data-action="plat-ing-retour-choix">&#8249;</button><h2>Quantité</h2></div><button class="bouton-fermer" data-action="fermer-modal">&times;</button></div>';
+  html += '<div class="journal-resume"><span class="journal-resume-nom">' + echapperHtml(al.nom) + '</span><span class="journal-resume-sous donnee-num">' + texteMacros(macrosAliment(al, 100)) + ' / 100 g</span></div>';
+  html += '<div class="champ champ-gros"><label>Quantité (grammes)</label><input type="number" inputmode="decimal" step="1" min="0" id="champ-plat-ing-valeur" data-role="plat-ing-valeur" value="' + ingredientPlatEnConstruction.quantite + '"></div>';
+  html += '<div class="chips-rapides" id="plat-ing-chips">' + htmlChipsPlatIng() + '</div>';
+  html += '<div class="journal-apercu donnee-num" id="plat-ing-apercu"></div>';
+  html += '<div class="modal-pied"><button class="btn btn-plein btn-bloc" data-action="plat-ing-ajouter">Ajouter</button></div>';
+  ouvrirModal(html, sens);
+  majApercuPlatIng();
+}
+
+function validerIngredientPlat() {
+  var q = ingredientPlatEnConstruction.quantite;
+  if (!(q > 0)) { afficherToast('Choisis une quantité valide.'); return; }
+  var id = ingredientPlatEnConstruction.alimentId;
+  ajouterIngredientAuPlat(id, q);
+  ajoutsSession.parCle['aliment_' + id] = (ajoutsSession.parCle['aliment_' + id] || 0) + 1;
+  ajoutsSession.total++;
+  ouvrirSelecteurAliment('plat-ajout', -1, 'arriere');
 }
 
 /* ---------- Fenêtre PLAT ---------- */
@@ -370,7 +425,11 @@ function ajusterPortionsPlat(delta) {
   majApercuPlat();
 }
 
-function ajouterIngredientPlat() { ouvrirSelecteurAliment('plat-ajout', -1); }
+function ajouterIngredientPlat() {
+  ajoutsSession = { total: 0, parCle: {} };
+  categorieSelecteurOuverte = '';
+  ouvrirSelecteurAliment('plat-ajout', -1);
+}
 
 function retirerIngredientPlat(index) {
   ingredientsPlatEnCours.splice(index, 1);
@@ -1149,15 +1208,19 @@ function majBoutonTermineJournal() {
 
 function ajoutRapideGalerie(el) {
   var type = el.getAttribute('data-gal-type'), id = el.getAttribute('data-gal-id');
-  var date = dateNutritionAffichee;
-  if (!etat.journalAlimentaire[date]) { etat.journalAlimentaire[date] = []; }
-  var entree;
-  if (type === 'plat') { entree = { id: genererId(), type: 'plat', platId: id, portions: 1 }; }
-  else { entree = { id: genererId(), type: 'aliment', alimentId: id, quantiteGrammes: derniereQuantiteAliment(id) || 100 }; }
-  if (journalEnConstruction.repasId) { entree.repasId = journalEnConstruction.repasId; }
-  etat.journalAlimentaire[date].push(entree);
-  sauvegarderEtat();
-  rendreNutrition();
+  if (selecteurAliment.mode === 'plat-ajout') {
+    ajouterIngredientAuPlat(id, derniereQuantiteAliment(id) || 100);
+  } else {
+    var date = dateNutritionAffichee;
+    if (!etat.journalAlimentaire[date]) { etat.journalAlimentaire[date] = []; }
+    var entree;
+    if (type === 'plat') { entree = { id: genererId(), type: 'plat', platId: id, portions: 1 }; }
+    else { entree = { id: genererId(), type: 'aliment', alimentId: id, quantiteGrammes: derniereQuantiteAliment(id) || 100 }; }
+    if (journalEnConstruction.repasId) { entree.repasId = journalEnConstruction.repasId; }
+    etat.journalAlimentaire[date].push(entree);
+    sauvegarderEtat();
+    rendreNutrition();
+  }
 
   var cle = type + '_' + id;
   ajoutsSession.parCle[cle] = (ajoutsSession.parCle[cle] || 0) + 1;
@@ -1166,7 +1229,7 @@ function ajoutRapideGalerie(el) {
   if (badge) { badge.textContent = '×' + ajoutsSession.parCle[cle]; badge.style.display = ''; }
   el.classList.add('galerie-pop');
   window.setTimeout(function () { el.classList.remove('galerie-pop'); }, 350);
-  majBoutonTermineJournal();
+  if (selecteurAliment.mode === 'plat-ajout') { majBoutonTermineSelecteur(); } else { majBoutonTermineJournal(); }
   if (navigator.vibrate) { try { navigator.vibrate(10); } catch (e) {} }
 }
 

@@ -200,6 +200,9 @@ ajouterEcouteurClicDelegue(document.body, function (cible) {
   if (action === 'journal-retour-choix') { rendreEtapeChoixJournal('arriere'); return; }
   if (action === 'journal-chip') { appliquerChipJournal(parseFloat(cible.getAttribute('data-valeur'))); return; }
   if (action === 'confirmer-ajout-journal-encore') { confirmerAjoutJournal(true); return; }
+  if (action === 'plat-ing-retour-choix') { ouvrirSelecteurAliment('plat-ajout', -1, 'arriere'); return; }
+  if (action === 'plat-ing-chip') { appliquerChipPlatIng(parseFloat(cible.getAttribute('data-valeur'))); return; }
+  if (action === 'plat-ing-ajouter') { validerIngredientPlat(); return; }
 
   if (action === 'jour-nutrition-precedent') { changerJourNutrition(-1); return; }
   if (action === 'basculer-groupe-exercices') { basculerGroupeExercices(cible.getAttribute('data-groupe')); return; }
@@ -435,6 +438,12 @@ document.body.addEventListener('input', function (evt) {
     if (journalEnConstruction.type === 'plat') { journalEnConstruction.portions = v; } else { journalEnConstruction.quantite = v; }
     rafraichirChipsJournal();
     majApercuJournal();
+  }
+  if (role === 'plat-ing-valeur') {
+    ingredientPlatEnConstruction.quantite = lireNombre(evt.target.value);
+    var zoneChipsPlat = document.getElementById('plat-ing-chips');
+    if (zoneChipsPlat) { zoneChipsPlat.innerHTML = htmlChipsPlatIng(); }
+    majApercuPlatIng();
   }
   if (role === 'edition-valeur') { majApercuEdition(); }
 }, false);
