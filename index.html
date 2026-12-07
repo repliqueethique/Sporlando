@@ -103,6 +103,7 @@
        PAGE : SEANCE ETIREMENT (réveil articulaire)
        ============================================================ -->
   <section id="page-etirement" class="page"></section>
+  <section id="page-abdos" class="page"></section>
 
   <!-- ============================================================
        PAGE : SEANCE (mode actif)
@@ -123,6 +124,11 @@
             <span class="hist-date"><span class="hist-date-j">🤸</span></span>
             <div class="hist-ligne-corps"><strong class="hist-ligne-titre">Étirements</strong></div>
             <button type="button" class="btn btn-plein btn-petit" data-action="ouvrir-etirement">Lancer</button>
+          </li>
+          <li class="hist-ligne seance-etir" data-action="ouvrir-abdos">
+            <span class="hist-date"><span class="hist-date-j">🔥</span></span>
+            <div class="hist-ligne-corps"><strong class="hist-ligne-titre">Abdos guidés</strong><span class="hist-ligne-sous">9 exercices · environ 8 min</span></div>
+            <button type="button" class="btn btn-plein btn-petit" data-action="ouvrir-abdos">Lancer</button>
           </li>
         </ul>
       </div>
@@ -146,6 +152,7 @@
           </div>
           <div class="sx-ligne-progression">
             <div class="sx-progression"><div class="sx-progression-remplie" id="seance-progression-remplie"></div></div>
+            <button type="button" id="btn-decharge" class="btn-decharge" data-action="basculer-decharge">Décharge</button>
             <span class="sx-compteur donnee-num" id="seance-compteur">0 / 0 séries</span>
           </div>
         </div>
@@ -293,6 +300,7 @@
           <span><i class="cal-point cal-point-fait"></i>Fait</span>
           <span><i class="cal-point cal-point-incomplet"></i>Incomplet</span>
           <span><i class="cal-point cal-point-piscine"></i>Piscine</span>
+          <span><i class="cal-point cal-point-abdos"></i>Abdos</span>
           <span><i class="cal-point cal-point-nutrition"></i>Nutrition</span>
           <span><i class="cal-point cal-point-checklist"></i>Routine</span>
         </div>

@@ -252,6 +252,8 @@ ajouterEcouteurClicDelegue(document.body, function (cible) {
   if (action === 'choisir-rpe-seance') { rpeSeanceChoisi = parseInt(cible.getAttribute('data-valeur'), 10); rendreModalFinSeance(); return; }
   if (action === 'valider-fin-seance') { validerFinSeance(); return; }
   if (action === 'basculer-voix') { if (voixActive) { desactiverCommandeVocale(); } else { activerCommandeVocale(); } return; }
+  if (action === 'basculer-decharge') { basculerDecharge(); return; }
+  if (action === 'basculer-decharge-historique') { basculerDechargeHistorique(id); return; }
   if (action === 'annuler-seance') { annulerSeance(); }
   if (action === 'ajouter-serie') { ajouterSerieLive(parseInt(cible.getAttribute('data-ex'), 10)); return; }
   if (action === 'choisir-rer') { choisirRer(parseInt(cible.getAttribute('data-ex'), 10), parseInt(cible.getAttribute('data-valeur'), 10)); return; }
@@ -290,6 +292,10 @@ ajouterEcouteurClicDelegue(document.body, function (cible) {
   if (action === 'etirement-quitter') { quitterSeanceEtirement(); return; }
   if (action === 'etirement-toggle-pause') { togglePauseChronoEtirement(); return; }
   if (action === 'ouvrir-etirement') { ouvrirSeanceEtirement(); return; }
+  if (action === 'ouvrir-abdos') { ouvrirSeanceAbdos(); return; }
+  if (action === 'abdos-passer') { passerEtapeAbdos(); return; }
+  if (action === 'abdos-quitter') { quitterSeanceAbdos(); return; }
+  if (action === 'abdos-toggle-pause') { togglePauseAbdos(); return; }
 });
 
 /* ============================================================

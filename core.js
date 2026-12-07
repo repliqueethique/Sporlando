@@ -223,6 +223,7 @@ function etatParDefaut() {
     plats: [],
     journalAlimentaire: {},
     piscine: {},
+    abdos: {},
     poidsCorporelHistorique: {},
     checklistQuotidienne: { date: '', eau: false, etirements: false, pesee: false }
   };
@@ -268,6 +269,7 @@ function completerChampsEtat(donnees) {
   if (!donnees.aliments) { donnees.aliments = []; }
   if (!donnees.journalAlimentaire) { donnees.journalAlimentaire = {}; }
   if (!donnees.piscine) { donnees.piscine = {}; }
+  if (!donnees.abdos) { donnees.abdos = {}; }
   if (!donnees.poidsCorporelHistorique) { donnees.poidsCorporelHistorique = {}; }
   if (!donnees.aliments) { donnees.aliments = []; }
   if (!donnees.plats) { donnees.plats = []; }

@@ -251,6 +251,8 @@ function ouvrirNotice() {
 
   html += section("Étirements", "Une séance de réveil articulaire (environ 7 min, 5 étapes), depuis la Routine ou la page Séance. Touche le chrono pour mettre en pause, Passer l'étape ou Quitter. À la fin, 🤸 est coché dans la Routine.", []);
 
+  html += section("Abdos guidés", "Depuis la page Séance : 9 exercices (environ 8 min) enchaînés avec 15 s de repos. Un bip marque chaque changement de phase et les 3 dernières secondes. Touche le chrono pour mettre en pause. Une fois terminée, un point vert forêt apparaît dans l'agenda.", []);
+
   html += section("Bibliothèque", "", [
     "<strong>Exercices</strong> : recherche avec ET / OU (ex. « dos ET poulie »), groupes repliables. « Charger les exercices de base » ajoute 45 exercices adaptés à ton matériel. Dans une fiche : historique (nombre de fois, poids max par structure, RER moyen), valeurs par défaut, MET, unilatéral, variantes, barres de sécurité (cran et sens), schéma des muscles.",
     "<strong>Séances</strong> : assemble des exercices avec poids, reps et séries, un type d'exercice (séries droites, fourchette de reps, pyramides, échelle, jusqu'à l'échec, cluster, poids du corps, cardio…), une technique sur la dernière série (drop set, rest-pause, myo-reps…) et un tempo. Le bouton ? explique chaque choix ; tous les types sont détaillés dans la notice, « Types d'exercice ».",

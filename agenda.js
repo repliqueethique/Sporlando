@@ -66,6 +66,7 @@ function rendreCalendrier() {
     var nbFaitsComplets = entreesTermineesJour.filter(function (e) { return seanceEstComplete(e); }).length;
     var nbFaitsIncomplets = entreesTermineesJour.length - nbFaitsComplets;
     var aPiscine = !!etat.piscine[dateISO];
+    var aAbdos = !!(etat.abdos && etat.abdos[dateISO]);
     var aNutrition = objectifsNutritionAtteints(dateISO);
     var checklistFaite = checklistEstComplete(dateISO);
     var classeSelect = (dateISO === jourSelectionneISO) ? ' cal-jour-select' : '';
@@ -77,6 +78,7 @@ function rendreCalendrier() {
     for (var nf = 0; nf < nbFaitsComplets; nf++) { html += '<span class="cal-point cal-point-fait"></span>'; }
     for (var ni = 0; ni < nbFaitsIncomplets; ni++) { html += '<span class="cal-point cal-point-incomplet"></span>'; }
     if (aPiscine) { html += '<span class="cal-point cal-point-piscine"></span>'; }
+    if (aAbdos) { html += '<span class="cal-point cal-point-abdos"></span>'; }
     if (aNutrition) { html += '<span class="cal-point cal-point-nutrition"></span>'; }
     if (checklistFaite) { html += '<span class="cal-point cal-point-checklist"></span>'; }
     html += '</div></div>';

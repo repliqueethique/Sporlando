@@ -336,4 +336,253 @@ function terminerEchauffement() {
   if (cb) { cb(); }
 }
 
+/* ============================================================
+   BLOC : SEANCE ABDOS GUIDEE (effort / repos enchaînés)
+   ============================================================ */
 
+var SEANCE_ABDOS = {
+  id: 'abdos-guides',
+  titre: 'Abdos guidés',
+  reposSec: 15,
+  etapes: [
+    { id: 'planche', titre: 'Gainage planche', dureeSec: 45, position: 'Au sol, sur les avant-bras', consignes: [
+      'Coudes sous les épaules, corps aligné de la tête aux talons',
+      'Serre les fessiers et rentre le nombril, ne creuse pas le dos',
+      'Respire calmement, regard vers le sol'
+    ] },
+    { id: 'crunch', titre: 'Crunch', dureeSec: 40, position: 'Allongé sur le dos', consignes: [
+      'Genoux fléchis, pieds à plat, mains aux tempes',
+      'Enroule les épaules vers le bassin en expirant, bas du dos collé au sol',
+      'Redescends lentement sans reposer complètement la tête'
+    ] },
+    { id: 'releve-jambes', titre: 'Relevé de jambes', dureeSec: 40, position: 'Allongé sur le dos', consignes: [
+      'Mains sous le bassin, jambes tendues ou légèrement fléchies',
+      'Monte les jambes à la verticale, redescends sans toucher le sol',
+      'Si le bas du dos se creuse, fléchis les genoux'
+    ] },
+    { id: 'bicyclette', titre: 'Bicyclette', dureeSec: 40, position: 'Allongé sur le dos', consignes: [
+      'Mains aux tempes, jambes en l\'air',
+      'Amène le coude vers le genou opposé en tournant le buste',
+      'Mouvement lent et contrôlé, sans tirer sur la nuque'
+    ] },
+    { id: 'lateral-droit', titre: 'Gainage latéral : côté droit', dureeSec: 30, position: 'Sur le côté droit', consignes: [
+      'Sur le coude droit, corps aligné, pieds empilés',
+      'Bassin haut, ne laisse pas la hanche tomber',
+      'Tiens la position et respire'
+    ] },
+    { id: 'lateral-gauche', titre: 'Gainage latéral : côté gauche', dureeSec: 30, position: 'Sur le côté gauche', consignes: [
+      'Sur le coude gauche, corps aligné, pieds empilés',
+      'Bassin haut, ne laisse pas la hanche tomber',
+      'Tiens la position et respire'
+    ] },
+    { id: 'rotation-russe', titre: 'Rotation russe', dureeSec: 40, position: 'Assis, buste incliné en arrière', consignes: [
+      'Pieds au sol (ou levés pour plus de difficulté), dos droit',
+      'Tourne le buste de gauche à droite de façon contrôlée',
+      'Ajoute un haltère léger si c\'est trop facile'
+    ] },
+    { id: 'dead-bug', titre: 'Dead bug', dureeSec: 40, position: 'Allongé sur le dos', consignes: [
+      'Bras tendus vers le plafond, genoux à 90°',
+      'Descends bras droit et jambe gauche ensemble, bas du dos plaqué au sol',
+      'Alterne les côtés lentement'
+    ] },
+    { id: 'superman', titre: 'Superman', dureeSec: 40, position: 'À plat ventre', consignes: [
+      'Bras tendus devant toi',
+      'Soulève bras et jambes ensemble, serre les fessiers et le bas du dos',
+      'Garde la nuque neutre, regard vers le sol'
+    ] }
+  ]
+};
+
+/* Effet de chaque exercice sur l'onglet Équilibre :
+   groupe (volume / fréquence) + muscles de la silhouette (2 = principal, 1 = secondaire).
+   Chaque exercice compte pour 1 série. */
+(function () {
+  var droit = ['droit_de_l_abdomen_1', 'droit_de_l_abdomen_2', 'droit_de_l_abdomen_3', 'droit_de_l_abdomen_4'];
+  var obliques = ['grand_oblique_de_l_abdomen', 'oblique_externe_1', 'oblique_externe_2', 'oblique_externe_3'];
+  function m(niveauDroit, niveauObliques) {
+    var r = {}, i;
+    for (i = 0; i < droit.length; i++) { if (niveauDroit) { r[droit[i]] = niveauDroit; } }
+    for (i = 0; i < obliques.length; i++) { if (niveauObliques) { r[obliques[i]] = niveauObliques; } }
+    return r;
+  }
+  var effets = {
+    'planche': m(2, 1),
+    'crunch': m(2, 0),
+    'releve-jambes': m(2, 0),
+    'bicyclette': m(2, 2),
+    'lateral-droit': m(1, 2),
+    'lateral-gauche': m(1, 2),
+    'rotation-russe': m(1, 2),
+    'dead-bug': m(2, 1),
+    'superman': { grand_fessier: 1, grand_dorsal: 1 }
+  };
+  for (var k = 0; k < SEANCE_ABDOS.etapes.length; k++) {
+    var etape = SEANCE_ABDOS.etapes[k];
+    etape.groupe = 'Abdominaux';
+    etape.muscles = effets[etape.id] || {};
+  }
+})();
+
+var etatSeanceAbdos = {
+  enCours: false,
+  indexEtape: 0,
+  phase: 'effort',
+  chronoRestantSec: 0,
+  dureeTotaleSec: 0,
+  minuteurId: null,
+  enPause: false,
+  timestampFin: null,
+  dernierBip: -1
+};
+
+function ouvrirSeanceAbdos() {
+  etatSeanceAbdos.enCours = true;
+  etatSeanceAbdos.indexEtape = 0;
+  var ctx = obtenirContexteAudio();
+  if (ctx && ctx.resume) { ctx.resume(); }
+  demanderVerrouEcran();
+  allerVersPage('abdos');
+  demarrerPhaseAbdos('effort');
+}
+
+function arreterMinuteurAbdos() {
+  if (etatSeanceAbdos.minuteurId) { clearInterval(etatSeanceAbdos.minuteurId); etatSeanceAbdos.minuteurId = null; }
+}
+
+function signalPhaseAbdos(phase) {
+  var ctx = obtenirContexteAudio();
+  if (ctx) {
+    if (ctx.state === 'suspended' && ctx.resume) { ctx.resume(); }
+    jouerBip(ctx, ctx.currentTime + 0.02, phase === 'effort' ? 1175 : 660, 0.3);
+  }
+  if (navigator.vibrate) { try { navigator.vibrate(phase === 'effort' ? [40, 40, 40] : 60); } catch (e) {} }
+}
+
+function demarrerPhaseAbdos(phase) {
+  var etape = SEANCE_ABDOS.etapes[etatSeanceAbdos.indexEtape];
+  var duree = (phase === 'effort') ? etape.dureeSec : SEANCE_ABDOS.reposSec;
+  etatSeanceAbdos.phase = phase;
+  etatSeanceAbdos.chronoRestantSec = duree;
+  etatSeanceAbdos.dureeTotaleSec = duree;
+  etatSeanceAbdos.enPause = false;
+  etatSeanceAbdos.dernierBip = -1;
+  rendrePhaseAbdos();
+  lancerMinuteurAbdos();
+  signalPhaseAbdos(phase);
+}
+
+function lancerMinuteurAbdos() {
+  arreterMinuteurAbdos();
+  etatSeanceAbdos.timestampFin = Date.now() + (etatSeanceAbdos.chronoRestantSec * 1000);
+  etatSeanceAbdos.minuteurId = setInterval(function () {
+    var ms = etatSeanceAbdos.timestampFin - Date.now();
+    etatSeanceAbdos.chronoRestantSec = Math.max(0, Math.ceil(ms / 1000));
+    rendreChronoAbdos();
+    /* bips sur les 3 dernières secondes */
+    var s = etatSeanceAbdos.chronoRestantSec;
+    if (ms > 0 && s <= 3 && s !== etatSeanceAbdos.dernierBip) {
+      etatSeanceAbdos.dernierBip = s;
+      var ctx = obtenirContexteAudio();
+      if (ctx) { jouerBip(ctx, ctx.currentTime + 0.02, 880, 0.1); }
+    }
+    if (ms <= 0) { phaseAbdosSuivante(); }
+  }, 250);
+}
+
+function togglePauseAbdos() {
+  if (etatSeanceAbdos.enPause) {
+    etatSeanceAbdos.enPause = false;
+    lancerMinuteurAbdos();
+  } else {
+    etatSeanceAbdos.enPause = true;
+    arreterMinuteurAbdos();
+  }
+  rendreChronoAbdos();
+}
+
+function phaseAbdosSuivante() {
+  arreterMinuteurAbdos();
+  var dernier = etatSeanceAbdos.indexEtape >= SEANCE_ABDOS.etapes.length - 1;
+  if (etatSeanceAbdos.phase === 'effort') {
+    if (dernier) { terminerSeanceAbdos(); return; }
+    demarrerPhaseAbdos('repos');
+  } else {
+    etatSeanceAbdos.indexEtape++;
+    demarrerPhaseAbdos('effort');
+  }
+}
+
+/* Pendant l'effort : passe à l'exercice suivant. Pendant le repos : saute le repos. */
+function passerEtapeAbdos() {
+  arreterMinuteurAbdos();
+  if (etatSeanceAbdos.indexEtape >= SEANCE_ABDOS.etapes.length - 1) { terminerSeanceAbdos(); return; }
+  etatSeanceAbdos.indexEtape++;
+  demarrerPhaseAbdos('effort');
+}
+
+function terminerSeanceAbdos() {
+  arreterMinuteurAbdos();
+  etatSeanceAbdos.enCours = false;
+  if (!etat.abdos) { etat.abdos = {}; }
+  var jourAbdos = formaterDateISO(new Date());
+  var dejaAbdos = (typeof etat.abdos[jourAbdos] === 'number') ? etat.abdos[jourAbdos] : (etat.abdos[jourAbdos] ? 1 : 0);
+  etat.abdos[jourAbdos] = dejaAbdos + 1;   /* nombre de séances ce jour-là */
+  sauvegarderEtat();
+  if (!etat.seanceActive) { libererVerrouEcran(); }
+  jouerSonnerie();
+  afficherToast(messageTheme('abdosTermines', 'Séance d\'abdos terminée !'));
+  allerVersPage('seance');
+}
+
+function quitterSeanceAbdos() {
+  arreterMinuteurAbdos();
+  etatSeanceAbdos.enCours = false;
+  if (!etat.seanceActive) { libererVerrouEcran(); }
+  allerVersPage('seance');
+}
+
+function rendrePhaseAbdos() {
+  var conteneur = document.getElementById('page-abdos');
+  if (!conteneur) { return; }
+  var etapes = SEANCE_ABDOS.etapes;
+  var i = etatSeanceAbdos.indexEtape;
+  var repos = (etatSeanceAbdos.phase === 'repos');
+  var affichee = repos ? etapes[i + 1] : etapes[i];   /* pendant le repos, on présente le prochain exercice */
+
+  var html = '<div class="etirement-conteneur">';
+  html += '<div class="etirement-entete"><span class="etirement-progression">Exercice ' + (i + 1) + ' / ' + etapes.length + '</span></div>';
+  html += '<div class="abdos-phase' + (repos ? ' abdos-phase-repos' : '') + '">' + (repos ? 'Repos' : 'Effort') + '</div>';
+  html += '<h2 class="etirement-titre-etape">' + (repos ? 'Prochain : ' : '') + echapperHtml(affichee.titre) + '</h2>';
+  html += '<p class="etirement-position">' + echapperHtml(affichee.position) + '</p>';
+
+  html += '<div class="etirement-chrono-zone">';
+  html += '<span id="abdos-chrono" class="etirement-chrono' + (repos ? ' abdos-repos' : '') + '" data-action="abdos-toggle-pause">' + etatSeanceAbdos.chronoRestantSec + '</span>';
+  html += '</div>';
+  html += '<div class="etirement-barre-progression"><div id="abdos-barre-remplissage" class="etirement-barre-remplissage" style="width:100%;"></div></div>';
+
+  html += '<details class="etirement-explications"><summary>Explications</summary>';
+  html += '<div class="etirement-explications-contenu"><ul>';
+  for (var c = 0; c < affichee.consignes.length; c++) { html += '<li>' + echapperHtml(affichee.consignes[c]) + '</li>'; }
+  html += '</ul></div></details>';
+  html += '</div>';
+
+  html += '<div class="etirement-actions">';
+  html += '<button class="etirement-bouton-quitter" data-action="abdos-quitter">Quitter</button>';
+  html += '<button class="etirement-bouton-passer" data-action="abdos-passer">' + (repos ? 'Passer le repos' : 'Passer l\'exercice') + '</button>';
+  html += '</div>';
+  conteneur.innerHTML = html;
+}
+
+function rendreChronoAbdos() {
+  var chrono = document.getElementById('abdos-chrono');
+  if (chrono) {
+    chrono.textContent = etatSeanceAbdos.chronoRestantSec;
+    chrono.classList.toggle('etirement-chrono-pause', etatSeanceAbdos.enPause);
+    chrono.classList.toggle('abdos-repos', etatSeanceAbdos.phase === 'repos' && !etatSeanceAbdos.enPause);
+  }
+  var barre = document.getElementById('abdos-barre-remplissage');
+  if (barre) {
+    barre.style.width = ((etatSeanceAbdos.chronoRestantSec / etatSeanceAbdos.dureeTotaleSec) * 100) + '%';
+    barre.classList.toggle('pause-active', etatSeanceAbdos.enPause);
+  }
+}

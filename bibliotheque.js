@@ -102,7 +102,7 @@ function statistiquesExercice(exerciceId) {
   var nombreDeFois = 0;
   var sommeRer = 0;
   var nombreRer = 0;
-  var entreesTerminees = etat.agenda.filter(function (a) { return a.statut === 'termine' && a.resultat; });
+  var entreesTerminees = etat.agenda.filter(function (a) { return a.statut === 'termine' && a.resultat && !a.decharge; });
   for (var i = 0; i < entreesTerminees.length; i++) {
     var resultat = entreesTerminees[i].resultat;
     for (var j = 0; j < resultat.exercices.length; j++) {
@@ -150,7 +150,7 @@ function meilleurPoidsHistorique(exerciceId) {
    toutes séances confondues, hors séries d'échauffement. Sert à préremplir automatiquement les
    champs poids/reps quand on démarre une séance, pour ne plus avoir à les ajuster à la main. */
 function meilleureSerieHistorique(exerciceId) {
-  var entreesTerminees = etat.agenda.filter(function (a) { return a.statut === 'termine' && a.resultat; });
+  var entreesTerminees = etat.agenda.filter(function (a) { return a.statut === 'termine' && a.resultat && !a.decharge; });
   var meilleure = null;
   for (var i = 0; i < entreesTerminees.length; i++) {
     var resultat = entreesTerminees[i].resultat;
@@ -172,7 +172,7 @@ function meilleureSerieHistorique(exerciceId) {
 
 /* Dernière séance terminée (avant aujourd'hui) où cet exercice apparaît */
 function derniereOccurrenceExercice(exerciceId) {
-  var entreesTerminees = etat.agenda.filter(function (a) { return a.statut === 'termine' && a.resultat; });
+  var entreesTerminees = etat.agenda.filter(function (a) { return a.statut === 'termine' && a.resultat && !a.decharge; });
   entreesTerminees.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
   for (var i = 0; i < entreesTerminees.length; i++) {
     var resultat = entreesTerminees[i].resultat;

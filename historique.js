@@ -108,7 +108,7 @@ function dessinerListeSelecteurExercice(filtre) {
 
 function pointsPoidsMaxParSeance(exerciceId) {
   var points = [];
-  var entreesTerminees = etat.agenda.filter(function (a) { return a.statut === 'termine' && a.resultat; });
+  var entrees = etat.agenda.filter(function (a) { return a.statut === 'termine' && a.resultat && !a.decharge && (!apresDate || a.date > apresDate); });
   entreesTerminees.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
   for (var i = 0; i < entreesTerminees.length; i++) {
     var entree = entreesTerminees[i];
@@ -243,7 +243,7 @@ function estimer1RM(poids, reps) {
 /* Pour chaque séance terminée : la meilleure estimation parmi les séries validées (hors échauffement) */
 function points1RMParSeance(exerciceId, apresDate) {
   var points = [];
-  var entrees = etat.agenda.filter(function (a) { return a.statut === 'termine' && a.resultat && (!apresDate || a.date > apresDate); });
+  var entrees = etat.agenda.filter(function (a) { return a.statut === 'termine' && a.resultat && !a.decharge && (!apresDate || a.date > apresDate); });
   entrees.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
   for (var i = 0; i < entrees.length; i++) {
     var meilleur = null;
@@ -616,6 +616,19 @@ function changerSemaine(delta) {
   rendreEquilibre();
 }
 
+/* Séances d'abdos guidées faites entre deux dates (dateFin exclue) : [{ date, nb }] */
+function seancesAbdosEntre(dateDebutISO, dateFinISO) {
+  var r = [];
+  if (!etat.abdos) { return r; }
+  for (var date in etat.abdos) {
+    if (!etat.abdos.hasOwnProperty(date) || !etat.abdos[date]) { continue; }
+    if (date >= dateDebutISO && date < dateFinISO) {
+      r.push({ date: date, nb: (typeof etat.abdos[date] === 'number') ? etat.abdos[date] : 1 });
+    }
+  }
+  return r;
+}
+
 /* Volume (nb de series validees) et frequence (nb de jours distincts) par groupe musculaire, sur une semaine */
 function calculerVolumeSemaine(lundiDebut) {
   var lundiFin = new Date(lundiDebut.getFullYear(), lundiDebut.getMonth(), lundiDebut.getDate() + 7);
@@ -642,6 +655,14 @@ function calculerVolumeSemaine(lundiDebut) {
       if (seriesValidees > 0) { joursParGroupe[groupe][entreesTerminees[e].date] = true; }
     }
   }
+  var abdosSemaine = seancesAbdosEntre(dateDebutISO, dateFinISO);
+  for (var ab = 0; ab < abdosSemaine.length; ab++) {
+    for (var ke = 0; ke < SEANCE_ABDOS.etapes.length; ke++) {
+      var groupeAb = SEANCE_ABDOS.etapes[ke].groupe;
+      volumeParGroupe[groupeAb] += abdosSemaine[ab].nb;
+      joursParGroupe[groupeAb][abdosSemaine[ab].date] = true;
+    }
+  }
   var frequenceParGroupe = {};
   for (var g = 0; g < GROUPES_MUSCULAIRES.length; g++) {
     var nomG = GROUPES_MUSCULAIRES[g];
@@ -662,14 +683,18 @@ function semainesDepuisDerniereDecharge() {
       derniereDateDecharge = entree.dateDebut;
     }
   }
-  var dateReference = derniereDateDecharge;
   var aujourdHuiISO = formaterDateISO(new Date());
+  for (var x = 0; x < etat.agenda.length; x++) {
+    var ag = etat.agenda[x];
+    if (ag.statut === 'termine' && ag.decharge && (derniereDateDecharge === null || ag.date > derniereDateDecharge)) { derniereDateDecharge = ag.date; }
+  }
   var pauses = listePauses();
   for (var q = 0; q < pauses.length; q++) {
     if (pauses[q].debut > aujourdHuiISO) { continue; }
     var finPause = pauses[q].fin < aujourdHuiISO ? pauses[q].fin : aujourdHuiISO;
     if (derniereDateDecharge === null || finPause > derniereDateDecharge) { derniereDateDecharge = finPause; }
   }
+  var dateReference = derniereDateDecharge;
   if (!dateReference) {
     var datesSeances = etat.agenda.filter(function (a) { return a.statut === 'termine'; }).map(function (a) { return a.date; });
     if (datesSeances.length === 0) { return null; }
@@ -1209,51 +1234,6 @@ function rendreProgrammeActif() {
   zone.innerHTML = html;
 }
 
-/* Agrège l'activité musculaire (pondérée par le niveau 2 ou 1 de l'exercice et le nb de séries validées)
-   sur la semaine [lundiDebut, lundiDebut + 7j[ */
-function calculerIntensiteMusclesSemaine(lundiDebut) {
-  var lundiFin = new Date(lundiDebut.getFullYear(), lundiDebut.getMonth(), lundiDebut.getDate() + 7);
-  var dateDebutISO = formaterDateISO(lundiDebut);
-  var dateFinISO = formaterDateISO(lundiFin);
-  var scoreParMuscle = {};
-
-  var entreesTerminees = etat.agenda.filter(function (a) {
-    return a.statut === 'termine' && a.resultat && a.date >= dateDebutISO && a.date < dateFinISO;
-  });
-
-  for (var e = 0; e < entreesTerminees.length; e++) {
-    var resultat = entreesTerminees[e].resultat;
-    for (var j = 0; j < resultat.exercices.length; j++) {
-      var ligneEx = resultat.exercices[j];
-      var nbSeries = ligneEx.series.filter(function (s) { return s.fait && !s.echauffement; }).length;
-      if (nbSeries <= 0) { continue; }
-
-      var exRef = trouverParId(etat.exercices, ligneEx.exerciceId);
-      if (!exRef) { continue; }
-
-      if (exRef.muscles && typeof exRef.muscles === 'object') {
-        for (var cleMuscle in exRef.muscles) {
-          if (!Object.prototype.hasOwnProperty.call(exRef.muscles, cleMuscle)) { continue; }
-          var niv = Number(exRef.muscles[cleMuscle]) || 0;
-          if (niv > 0) {
-            // Niveau 2 = poids 1.0 par série, niveau 1 = poids 0.5 par série
-            var poidsNiveau = (niv === 2) ? 1 : 0.5;
-            scoreParMuscle[cleMuscle] = (scoreParMuscle[cleMuscle] || 0) + nbSeries * poidsNiveau;
-          }
-        }
-      } else {
-        var musclesGroupe = MUSCLES_PAR_GROUPE[exRef.groupe] || [];
-        for (var m = 0; m < musclesGroupe.length; m++) {
-          var nomM = musclesGroupe[m];
-          scoreParMuscle[nomM] = (scoreParMuscle[nomM] || 0) + nbSeries;
-        }
-      }
-    }
-  }
-
-  return scoreParMuscle;
-}
-
 /* Calcule un score d'activité par muscle sur la semaine [lundiDebut, lundiDebut + 7j[ :
    - si l'exercice a un objet `muscles` (valeurs 1 ou 2), utilise niveau 2 = 1.0 et niveau 1 = 0.5 par série validée
    - sinon, repli sur `MUSCLES_PAR_GROUPE[ex.groupe]` à 1.0 par série validée */
@@ -1295,7 +1275,17 @@ function calculerIntensiteMusclesSemaine(lundiDebut) {
       }
     }
   }
-
+  var abdosSemaine = seancesAbdosEntre(dateDebutISO, dateFinISO);
+  for (var ab = 0; ab < abdosSemaine.length; ab++) {
+    for (var ke = 0; ke < SEANCE_ABDOS.etapes.length; ke++) {
+      var musclesAb = SEANCE_ABDOS.etapes[ke].muscles;
+      for (var cm in musclesAb) {
+        if (!Object.prototype.hasOwnProperty.call(musclesAb, cm)) { continue; }
+        var poidsAb = (musclesAb[cm] === 2) ? 1 : 0.5;
+        scoreParMuscle[cm] = (scoreParMuscle[cm] || 0) + abdosSemaine[ab].nb * poidsAb;
+      }
+    }
+  }
   return scoreParMuscle;
 }
 
@@ -1600,7 +1590,7 @@ function tendanceRpeGlobale() {
   var sommeRecent = 0, nbRecent = 0, sommeAncien = 0, nbAncien = 0;
   for (var i = 0; i < etat.agenda.length; i++) {
     var e = etat.agenda[i];
-    if (e.statut !== 'termine' || e.rpeSeance === undefined || e.rpeSeance === null) { continue; }
+    if (e.statut !== 'termine' || e.decharge || e.rpeSeance === undefined || e.rpeSeance === null) { continue; }
     if (e.date >= iso2Semaines && e.date <= isoMaintenant) { sommeRecent += e.rpeSeance; nbRecent++; }
     else if (e.date >= iso4Semaines && e.date < iso2Semaines) { sommeAncien += e.rpeSeance; nbAncien++; }
   }
@@ -1608,8 +1598,15 @@ function tendanceRpeGlobale() {
   return { recent: sommeRecent / nbRecent, ancien: sommeAncien / nbAncien };
 }
 
+/* vrai si une séance de décharge a été faite dans les `jours` derniers jours */
+function dechargeRecente(jours) {
+  var limite = formaterDateISO(new Date(Date.now() - jours * 86400000));
+  return etat.agenda.some(function (a) { return a.statut === 'termine' && a.decharge && a.date >= limite; });
+}
+
 /* Combine les signaux automatiques (RER, semaines sans decharge) et manuels (ressenti) : au moins 2 signaux concordants avant de suggerer */
 function suggestionFatigue() {
+  if (dechargeRecente(10)) { return null; }
   var indiceManuel = calculerIndiceFatigueManuel();
   var tendance = tendanceRpeGlobale();
   var semaines = semainesDepuisDerniereDecharge();
@@ -1716,9 +1713,21 @@ function rendreHistoriqueSeances() {
     html += '<span class="hist-date"><span class="hist-date-j donnee-num">' + d.getDate() + '</span><span class="hist-date-m">' + MOIS_COURTS[d.getMonth()] + '</span></span>';
     html += '<div class="hist-ligne-corps"><strong class="hist-ligne-titre">' + echapperHtml(nomSeance) + '</strong><span class="hist-ligne-sous donnee-num">' + infos.join(' · ') + '</span></div>';
     html += '<span class="badge-technique' + (complete ? ' badge-record' : '') + '">' + (complete ? 'Complète' : 'Incomplète') + '</span>';
+    if (entree.decharge) { html += ' <div class="badge-technique" style="display:inline-block; margin-bottom:12px;">Décharge</div>'; }
+    if (entree.decharge) { html += '<span class="badge-technique">Décharge</span>'; }
     html += '</li>';
   }
   conteneur.innerHTML = html;
+}
+
+function basculerDechargeHistorique(idEntree) {
+  var entree = trouverParId(etat.agenda, idEntree);
+  if (!entree) { return; }
+  entree.decharge = !entree.decharge;
+  sauvegarderEtat();
+  ouvrirDetailHistorique(idEntree);
+  rendreHistoriqueSeances();
+  rendreSuggestions();
 }
 
 function ouvrirDetailHistorique(idEntree) {
@@ -1759,6 +1768,7 @@ function ouvrirDetailHistorique(idEntree) {
     html += '</div>';
   }
 
+  html += '<button class="btn btn-contour btn-bloc" style="margin-top:6px;" data-action="basculer-decharge-historique" data-id="' + entree.id + '">' + (entree.decharge ? 'Retirer le statut décharge' : 'Marquer comme séance de décharge') + '</button>';
   html += '<button class="btn btn-contour btn-bloc" style="margin-top:6px;" data-action="tout-marquer-fait-historique" data-id="' + entree.id + '">Tout marquer fait (complète)</button>';
   html += '<button class="btn btn-contour btn-bloc" style="margin-top:8px;" data-action="tout-marquer-non-fait-historique" data-id="' + entree.id + '">Tout marquer non fait (incomplète)</button>';
 

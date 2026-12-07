@@ -60,6 +60,10 @@ function demarrerSeanceDepuisModele(seanceModeleId, agendaEntryId) {
       debut: Date.now(),
       exercices: exercicesActifs
     };
+    if (typeMesocycleProgrammeActifEstDecharge()) {
+      etat.seanceActive.decharge = true;
+      appliquerChargeDecharge(true);
+    }
     sauvegarderEtat();
     allerVersPage('seance');
   });
@@ -646,6 +650,47 @@ function basculerBooleenRessenti(champ, element) {
   sauvegarderEtat();
 }
 
+/* ===== Décharge ===== */
+var DECHARGE_FACTEUR = 0.6;   /* charge en décharge = 60 % de la charge normale */
+
+/* Réduit (actif = true) ou rétablit (actif = false) la charge des séries de travail pas encore validées */
+function appliquerChargeDecharge(actif) {
+  var exs = etat.seanceActive.exercices;
+  for (var e = 0; e < exs.length; e++) {
+    for (var s = 0; s < exs[e].series.length; s++) {
+      var serie = exs[e].series[s];
+      if (serie.fait || serie.echauffement) { continue; }
+      if (actif) {
+        if (serie.poidsNormal === undefined) { serie.poidsNormal = serie.poids; }
+        serie.poids = arrondirPoids(serie.poidsNormal * DECHARGE_FACTEUR);
+      } else if (serie.poidsNormal !== undefined) {
+        serie.poids = serie.poidsNormal;
+        delete serie.poidsNormal;
+      }
+    }
+  }
+}
+
+function basculerDecharge() {
+  if (!etat.seanceActive) { return; }
+  var actif = !etat.seanceActive.decharge;
+  etat.seanceActive.decharge = actif;
+  appliquerChargeDecharge(actif);
+  sauvegarderEtat();
+  rendreExercicesActifs();
+  majBoutonDecharge();
+  afficherToast(actif
+    ? 'Séance en décharge : séries restantes à ' + Math.round(DECHARGE_FACTEUR * 100) + ' % de la charge.'
+    : 'Décharge retirée : charges d\'origine rétablies.');
+}
+
+function majBoutonDecharge() {
+  var b = document.getElementById('btn-decharge');
+  if (!b) { return; }
+  var actif = !!(etat.seanceActive && etat.seanceActive.decharge);
+  if (actif) { b.classList.add('btn-decharge-actif'); } else { b.classList.remove('btn-decharge-actif'); }
+}
+
 function rendreSeance() {
   if (!etat.seanceActive) {
     document.getElementById('seance-zone-inactive').style.display = 'block';
@@ -660,6 +705,7 @@ function rendreSeance() {
   document.getElementById('seance-zone-active').style.display = 'block';
   demanderVerrouEcran();
   document.getElementById('seance-active-nom').innerHTML = echapperHtml(etat.seanceActive.nom);
+  majBoutonDecharge();
 
   if (chronoIntervalle) { window.clearInterval(chronoIntervalle); }
   mettreAJourChrono();
@@ -799,6 +845,7 @@ function chargeSuggeree(exerciceId, reps) {
 }
 
 function htmlSuggestionCharge(exerciceId, reps, poidsActuel, exIndex, serieIndex) {
+  if (etat.seanceActive && etat.seanceActive.decharge) { return ''; }
   var sug = chargeSuggeree(exerciceId, reps);
   if (!sug || Math.abs(sug.poids - poidsActuel) < 0.01) { return ''; }
   var h = '<button class="sx-suggestion" data-action="appliquer-suggestion" data-ex="' + exIndex + '" data-serie="' + serieIndex + '" data-poids="' + sug.poids + '">';
@@ -1310,6 +1357,7 @@ function validerFinSeance() {
       entree.dureeMinutes = dureeMinutes;
       entree.caloriesEstimees = calories;
       entree.rpeSeance = rpeSeanceChoisi;
+      entree.decharge = !!etat.seanceActive.decharge;
       entree.resultat = resultat;
     }
   } else {
@@ -1321,6 +1369,7 @@ function validerFinSeance() {
       dureeMinutes: dureeMinutes,
       caloriesEstimees: calories,
       rpeSeance: rpeSeanceChoisi,
+      decharge: !!etat.seanceActive.decharge,
       resultat: resultat
     });
   }
@@ -2796,6 +2845,7 @@ function suggestionFourchette(ligneEx) {
 }
 
 function htmlSuggestionFourchette(ligneEx, serie, exIndex, serieIndex) {
+  if (etat.seanceActive && etat.seanceActive.decharge) { return ''; }
   var estEchec = (ligneEx.structure === 'echec');
   var sug = estEchec ? suggestionEchec(ligneEx) : suggestionFourchette(ligneEx);
   if (!sug && estEchec) { return htmlSuggestionCharge(ligneEx.exerciceId, serie.reps, serie.poids, exIndex, serieIndex); }
