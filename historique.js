@@ -536,7 +536,7 @@ function pointsVolumeHebdomadaire(nombreSemaines) {
     for (var g = 0; g < GROUPES_MUSCULAIRES.length; g++) {
       total += donnees.volumeParGroupe[GROUPES_MUSCULAIRES[g]] || 0;
     }
-    points.push({ date: formaterDateISO(lundi), valeur: total });
+    points.push({ date: formaterDateISO(lundi), valeur: Math.round(total * 10) / 10 });
   }
   return points;
 }
@@ -659,7 +659,7 @@ function calculerVolumeSemaine(lundiDebut) {
   for (var ab = 0; ab < abdosSemaine.length; ab++) {
     for (var ke = 0; ke < SEANCE_ABDOS.etapes.length; ke++) {
       var groupeAb = SEANCE_ABDOS.etapes[ke].groupe;
-      volumeParGroupe[groupeAb] += abdosSemaine[ab].nb;
+      volumeParGroupe[groupeAb] += abdosSemaine[ab].nb * SEANCE_ABDOS.etapes[ke].poidsSerie;
       joursParGroupe[groupeAb][abdosSemaine[ab].date] = true;
     }
   }
@@ -1282,7 +1282,7 @@ function calculerIntensiteMusclesSemaine(lundiDebut) {
       for (var cm in musclesAb) {
         if (!Object.prototype.hasOwnProperty.call(musclesAb, cm)) { continue; }
         var poidsAb = (musclesAb[cm] === 2) ? 1 : 0.5;
-        scoreParMuscle[cm] = (scoreParMuscle[cm] || 0) + abdosSemaine[ab].nb * poidsAb;
+        scoreParMuscle[cm] = (scoreParMuscle[cm] || 0) + abdosSemaine[ab].nb * SEANCE_ABDOS.etapes[ke].poidsSerie * poidsAb;
       }
     }
   }
@@ -1350,7 +1350,7 @@ function rendreEquilibre() {
     uneLigneAffichee = true;
     var largeurPourcent = maxVolume > 0 ? Math.round((vol / maxVolume) * 100) : 0;
     htmlVolume += '<div class="equilibre-ligne">';
-    htmlVolume += '<div class="ligne"><span>' + echapperHtml(nomGroupe) + '</span><span class="donnee-num">' + vol + ' séries · ' + freq + ' jour(s)</span></div>';
+    htmlVolume += '<div class="ligne"><span>' + echapperHtml(nomGroupe) + '</span><span class="donnee-num">' + nombreCourt(vol) + ' séries · ' + freq + ' jour(s)</span></div>';
     htmlVolume += '<div class="equilibre-barre-fond"><div class="equilibre-barre-remplie" style="width:' + largeurPourcent + '%;"></div></div>';
     htmlVolume += '</div>';
   }
