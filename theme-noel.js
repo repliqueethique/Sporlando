@@ -20,8 +20,7 @@ var NOEL_DENSITE = 1;             /* 0.5 = deux fois moins de scintillements (ap
 var NOEL_REFLETS = true;          /* reflets de lumière qui passent sur les cartes */
 var REFLET_PAUSE = [4500, 8500];  /* ms de calme entre deux passages */
 
-var SCENE_PAR_PAGE = { accueil: 'papier', etirement: 'papier', seance: 'atelier', etat: 'papier', nutrition: 'sucrerie', bibliotheque: 'liste', historique: 'brique' };
-var INDEX_PAGE = { accueil: 0, etirement: 0, seance: 1, etat: 2, nutrition: 3, bibliotheque: 4, historique: 5 };
+var SCENE_PAR_PAGE = { accueil: 'papier', etirement: 'papier', seance: 'atelier', etat: 'village', nutrition: 'sucrerie', bibliotheque: 'liste', historique: 'brique' };var INDEX_PAGE = { accueil: 0, etirement: 0, seance: 1, etat: 2, nutrition: 3, bibliotheque: 4, historique: 5 };
 var DECALAGE_PAGE_PX = 24;
 var VITESSE_SCROLL = 0.5;
 var PERIODE_TEXTURE = 240;        /* ne pas changer */
@@ -605,6 +604,172 @@ function svgSapinLum(c) {
   return s + '</svg>';
 }
 
+/* ---------- ÉTAT : le village sous la neige (strates de parallaxe) ---------- */
+var SKIRT = 170;   /* jupe de neige sous chaque strate : cache le vide quand la strate remonte au défilement */
+
+function relief(x, W, base, a, b, ph) {   /* colline périodique : la tuile se raccorde sans coupure */
+  var t = x / W * Math.PI * 2;
+  return base + a * Math.sin(t + ph) + b * Math.sin(3 * t + ph * 2.3);
+}
+function cheminRelief(W, H, base, a, b, ph) {
+  var d = 'M0 ' + f1(relief(0, W, base, a, b, ph)), x;
+  for (x = 10; x <= W; x += 10) { d += 'L' + x + ' ' + f1(relief(x, W, base, a, b, ph)); }
+  return d + 'L' + W + ' ' + H + 'L0 ' + H + 'Z';
+}
+function defsStrate() {
+  var d = '<radialGradient id="hg"><stop offset="0" stop-color="#FFC866" stop-opacity=".8"/><stop offset="1" stop-color="#FFC866" stop-opacity="0"/></radialGradient>', i;
+  for (i = 0; i < 3; i++) {
+    d += '<radialGradient id="g' + i + '"><stop offset="0" stop-color="' + COULS_AMP[i] + '" stop-opacity=".9"/><stop offset="1" stop-color="' + COULS_AMP[i] + '" stop-opacity="0"/></radialGradient>';
+  }
+  return d;
+}
+function ouvreStrate(W, H, extra) { return svgOuvre(W, H + SKIRT) + '<defs>' + defsStrate() + (extra || '') + '</defs>'; }
+function jupe(W, H, col) { return '<rect y="' + H + '" width="' + W + '" height="' + SKIRT + '" fill="' + col + '"/>'; }
+function lampe(x, y, g, r) {
+  return '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="' + f1(r * 3) + '" fill="url(#g' + g + ')"/><circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="' + f1(r) + '" fill="' + COULS_AMP[g] + '"/>';
+}
+
+/* montagnes : crêtes périodiques, calottes de neige, versants dans l'ombre */
+function svgMontagnes() {
+  var W = 720, H = 260, i, p, a, b, L, R, base, d = '', s;
+  var P = [[0,205],[60,140],[130,185],[215,80],[300,190],[380,120],[450,196],[540,60],[630,170],[690,126],[720,205]];
+  s = ouvreStrate(W, H, '<linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4C63AA"/><stop offset="1" stop-color="#26376F"/></linearGradient>' +
+    '<linearGradient id="hz" x1="0" y1="0" x2="0" y2="1"><stop offset=".4" stop-color="#8CA3DC" stop-opacity="0"/><stop offset="1" stop-color="#8CA3DC" stop-opacity=".45"/></linearGradient>');
+  for (i = 0; i < P.length; i++) { d += (i ? 'L' : 'M') + P[i][0] + ' ' + P[i][1]; }
+  d += 'L' + W + ' ' + H + 'L0 ' + H + 'Z';
+  s += '<path d="' + d + '" fill="url(#mg)"/><path d="' + d + '" fill="url(#hz)"/>' + jupe(W, H, '#26376F');
+  for (i = 1; i < P.length - 1; i += 2) {
+    p = P[i]; a = P[i - 1]; b = P[i + 1];
+    s += '<polygon points="' + p[0] + ',' + p[1] + ' ' + b[0] + ',' + b[1] + ' ' + f1(p[0] + (b[0] - p[0]) * .25) + ',' + f1(Math.max(b[1], p[1] + 70)) + '" fill="#0E1838" fill-opacity=".32"/>';
+    L = [p[0] + (a[0] - p[0]) * .3, p[1] + (a[1] - p[1]) * .3];
+    R = [p[0] + (b[0] - p[0]) * .3, p[1] + (b[1] - p[1]) * .3];
+    base = (L[1] + R[1]) / 2;
+    s += '<polygon points="' + p[0] + ',' + p[1] + ' ' + f1(R[0]) + ',' + f1(R[1]) + ' ' + f1(R[0] + (L[0] - R[0]) * .25) + ',' + f1(base + 9) + ' ' + f1(R[0] + (L[0] - R[0]) * .5) + ',' + f1(base + 2) + ' ' + f1(R[0] + (L[0] - R[0]) * .75) + ',' + f1(base + 10) + ' ' + f1(L[0]) + ',' + f1(L[1]) + '" fill="#EEF4FF" fill-opacity=".92"/>';
+  }
+  return s + '</svg>';
+}
+
+/* rangée de sapins ; mode 'base' = le sapin, mode 'l0/l1/l2' = ses lumières (un calque par couleur, pour les faire clignoter) */
+function rangSapins(cfg, liste, col, mode, lumieres) {
+  var r = '', a, k, x, y, h, w, j, hs, dem, g;
+  for (a = 0; a < liste.length; a++) {
+    for (k = -cfg.W; k <= cfg.W; k += cfg.W) {
+      x = liste[a][0] + k; h = liste[a][1];
+      if (x < -50 || x > cfg.W + 50) { continue; }
+      y = relief(liste[a][0], cfg.W, cfg.base, cfg.a, cfg.b, cfg.ph) + 3;
+      if (mode === 'base') { r += sapinNuit(x, y, h, col); continue; }
+      if (lumieres && mode.charAt(0) === 'l') {
+        w = h * .55;
+        for (j = 0; j < 6; j++) {
+          g = (j + a) % 3;
+          if (mode !== 'l' + g) { continue; }
+          hs = .15 + j * .13;
+          dem = hs < .55 ? w * (.62 - .34 * hs / .55) : w * .5 * (1 - hs) / .45;
+          r += lampe(x + (j % 2 ? 1 : -1) * dem * .6, y - h * hs, g, cfg.rl);
+        }
+      }
+    }
+  }
+  return r;
+}
+
+function maisonStrate(cfg, m, mode) {
+  var x = m[0], w = m[1], h = m[2], px = x + w / 2, s = '', i, j, t, g, lx, ly, wx, wy, fw = cfg.fw, fh = cfg.fh;
+  var sol = relief(px, cfg.W, cfg.base, cfg.a, cfg.b, cfg.ph) + 3, top = sol - h, peak = top - h * .66;
+  if (mode === 'base') {
+    s += '<rect x="' + f1(x + w * .68) + '" y="' + f1(peak + h * .12) + '" width="' + f1(w * .13) + '" height="' + f1(h * .5) + '" fill="#141A36"/>';
+    s += '<rect x="' + f1(x + w * .66) + '" y="' + f1(peak + h * .12 - 2) + '" width="' + f1(w * .17) + '" height="3" fill="#F2F8FF"/>';
+    s += '<rect x="' + x + '" y="' + f1(top) + '" width="' + w + '" height="' + f1(h + 3) + '" fill="' + cfg.corps + '"/>';
+    s += '<polygon points="' + f1(x - 4) + ',' + f1(top) + ' ' + f1(px) + ',' + f1(peak) + ' ' + f1(x + w + 4) + ',' + f1(top) + '" fill="' + cfg.toit + '"/>';
+    s += '<path d="M' + f1(x - 4) + ' ' + f1(top) + 'L' + f1(px) + ' ' + f1(peak) + 'L' + f1(x + w + 4) + ' ' + f1(top) + '" fill="none" stroke="#F2F8FF" stroke-width="' + cfg.neige + '" stroke-linejoin="round" stroke-linecap="round"/>';
+    if (cfg.detail) {
+      s += '<ellipse cx="' + f1(px) + '" cy="' + f1(sol + 2) + '" rx="' + f1(w * .7) + '" ry="5" fill="#C9D9F0"/>';
+      s += '<rect x="' + f1(px - w * .08) + '" y="' + f1(sol - h * .38) + '" width="' + f1(w * .16) + '" height="' + f1(h * .38) + '" rx="1.5" fill="#3A1F10"/>';
+      s += '<circle cx="' + f1(px) + '" cy="' + f1(sol - h * .26) + '" r="' + f1(w * .07) + '" fill="none" stroke="#2FA05A" stroke-width="2"/><circle cx="' + f1(px) + '" cy="' + f1(sol - h * .26 - w * .07) + '" r="1.6" fill="#E23A3A"/>';
+    }
+  }
+  if (mode === 'base' || mode === 'fen') {
+    for (i = 0; i < 2; i++) {
+      wx = x + w * (i ? .68 : .14); wy = top + h * .3;
+      if (mode === 'base') {
+        s += '<rect x="' + f1(wx) + '" y="' + f1(wy) + '" width="' + fw + '" height="' + fh + '" fill="#0E1430"/>';
+      } else {
+        s += '<circle cx="' + f1(wx + fw / 2) + '" cy="' + f1(wy + fh / 2) + '" r="' + f1(fw * 1.7) + '" fill="url(#hg)"/><rect x="' + f1(wx) + '" y="' + f1(wy) + '" width="' + fw + '" height="' + fh + '" fill="#FFD27A"/>';
+        if (cfg.detail) { s += '<path d="M' + f1(wx + fw / 2) + ' ' + f1(wy) + 'v' + fh + 'M' + f1(wx) + ' ' + f1(wy + fh / 2) + 'h' + fw + '" stroke="#8A4A12" stroke-width=".9"/>'; }
+      }
+    }
+  } else if (cfg.detail && mode.charAt(0) === 'l') {   /* guirlande sur le bord du toit */
+    for (j = 0; j < 5; j++) {
+      t = j / 5;
+      for (i = 0; i < 2; i++) {
+        g = (j + i) % 3;
+        if (mode !== 'l' + g) { continue; }
+        lx = i ? (x + w + 4) - (x + w + 4 - px) * t : (x - 4) + (px - (x - 4)) * t;
+        ly = top + (peak - top) * t - 1;
+        s += lampe(lx, ly, g, cfg.rl);
+      }
+    }
+  }
+  return s;
+}
+
+/* village lointain, collines lointaines, maisons proches : même moteur, réglages différents */
+var STR_COL = { W: 600, H: 210, base: 112, a: 16, b: 7, ph: .5, colh: '#46619F', colb: '#2F4885', colSapin: '#223870', rl: 1, fw: 4, fh: 5, detail: false,
+  maisons: [], sapins: [[40,34],[96,28],[250,36],[310,30],[420,38],[520,28],[570,34]] };
+var STR_LOIN = { W: 600, H: 200, base: 124, a: 8, b: 4, ph: 1.1, colh: '#3A5495', colb: '#2A4078', colSapin: '#182A5E', corps: '#141C48', toit: '#222A60', neige: 2, rl: 1, fw: 4, fh: 5, detail: false,
+  maisons: [[60,28,18],[110,24,16],[170,32,20],[330,26,17],[390,30,19],[470,24,16],[530,28,18]],
+  sapins: [[20,40],[145,34],[250,44],[290,36],[360,32],[430,42],[500,34],[575,40]] };
+var STR_PROCHE = { W: 640, H: 250, base: 168, a: 12, b: 5, ph: 2.2, colh: '#2E4783', colb: '#213565', colSapin: '#0F2048', colAr: '#16295A', corps: '#1B1A42', toit: '#2E2358', neige: 4.5, rl: 1.9, fw: 9, fh: 11, detail: true,
+  maisons: [[40,60,38],[180,52,34],[330,70,44],[490,56,36]],
+  sapinsAr: [[110,50],[260,46],[420,52],[560,48]],
+  sapins: [[14,66],[140,84],[262,64],[430,90],[590,76]] };
+
+function svgStrateVillage(cfg, mode) {
+  var s = ouvreStrate(cfg.W, cfg.H, '<linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + cfg.colh + '"/><stop offset="1" stop-color="' + cfg.colb + '"/></linearGradient>'), i;
+  if (mode === 'base') {
+    s += '<path d="' + cheminRelief(cfg.W, cfg.H, cfg.base, cfg.a, cfg.b, cfg.ph) + '" fill="url(#sh)"/>' + jupe(cfg.W, cfg.H, cfg.colb);
+    if (cfg.sapinsAr) { s += rangSapins(cfg, cfg.sapinsAr, cfg.colAr, 'base', false); }
+  }
+  for (i = 0; i < cfg.maisons.length; i++) { s += maisonStrate(cfg, cfg.maisons[i], mode); }
+  s += rangSapins(cfg, cfg.sapins, cfg.colSapin, mode, cfg.detail);
+  return s + '</svg>';
+}
+
+/* premier plan : congères lumineuses */
+function svgAvantPlan() {
+  var W = 700, H = 120, i, s = ouvreStrate(W, H, '<linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3F8FF"/><stop offset="1" stop-color="#B9CDEE"/></linearGradient>');
+  s += '<path d="' + cheminRelief(W, H, 56, 12, 5, 3.1) + '" fill="url(#sh)"/>' + jupe(W, H, '#B9CDEE');
+  for (i = 0; i < 26; i++) { s += '<circle cx="' + f1(alea(4, 696)) + '" cy="' + f1(alea(64, 114)) + '" r="' + f1(alea(.6, 1.5)) + '" fill="#FFFFFF" fill-opacity="' + f1(alea(.5, .95)) + '"/>'; }
+  return s + '</svg>';
+}
+
+/* le bonhomme de neige (pas répété : un seul, sur le côté) */
+function svgBonhomme() {
+  var s = svgOuvre(140, 190), i, ang, lc = ['#FF3B3B', '#FFC93C', '#45E08A'];
+  s += '<defs><radialGradient id="bn" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#E4EEFB"/><stop offset="1" stop-color="#A9BFE2"/></radialGradient></defs>';
+  s += '<ellipse cx="70" cy="185" rx="54" ry="6" fill="#7F99C8" fill-opacity=".55"/>';
+  s += '<path d="M42 100L10 80M16 84L8 72M16 84L3 86M98 102L130 118M122 112L130 125M122 112L135 109" stroke="#4A2B14" stroke-width="3.4" stroke-linecap="round" fill="none"/>';
+  s += '<circle cx="70" cy="146" r="40" fill="url(#bn)"/><circle cx="70" cy="92" r="30" fill="url(#bn)"/><circle cx="70" cy="48" r="23" fill="url(#bn)"/>';
+  /* guirlande autour du ventre */
+  s += '<path d="M34 142Q70 190 106 142" fill="none" stroke="#1F7A44" stroke-width="2"/>';
+  for (i = 0; i < 5; i++) {
+    ang = i / 4;
+    s += '<circle cx="' + f1(34 + 72 * ang) + '" cy="' + f1(142 + 38 * Math.sin(ang * Math.PI)) + '" r="3" fill="' + lc[i % 3] + '" stroke="#00000055" stroke-width=".6"/>';
+  }
+  /* écharpe */
+  s += '<path d="M47 68Q70 84 93 68L95 77Q70 94 45 77Z" fill="#C8202F"/><path d="M56 73l2 10M68 77l1 11M80 76l-1 11" stroke="#FFF6E0" stroke-width="3"/>';
+  s += '<path d="M86 79L99 112L89 115L80 85Z" fill="#C8202F"/><path d="M89 92l9-2M92 103l9-2" stroke="#FFF6E0" stroke-width="3"/>';
+  /* chapeau */
+  s += '<ellipse cx="70" cy="30" rx="25" ry="5.5" fill="#2A1F3A"/><rect x="54" y="6" width="32" height="24" rx="3" fill="#2A1F3A"/><rect x="54" y="20" width="32" height="6" fill="#B3202E"/>';
+  s += '<circle cx="82" cy="19" r="2.2" fill="#E23A3A"/><circle cx="86" cy="21" r="2.2" fill="#E23A3A"/><path d="M80 24Q84 16 90 22Z" fill="#2FA05A"/>';
+  /* visage */
+  s += '<circle cx="62" cy="45" r="2.5" fill="#1A1220"/><circle cx="78" cy="45" r="2.5" fill="#1A1220"/>';
+  s += '<polygon points="70,50 92,55 70,58" fill="#F28A2E" stroke="#B85A10" stroke-width=".6"/>';
+  for (i = 0; i < 5; i++) { s += '<circle cx="' + f1(58 + i * 6) + '" cy="' + f1(61 + 3 * Math.sin(i / 4 * Math.PI)) + '" r="1.4" fill="#1A1220"/>'; }
+  s += '<circle cx="70" cy="80" r="2.8" fill="#1A1220"/><circle cx="70" cy="94" r="2.8" fill="#1A1220"/><circle cx="70" cy="108" r="2.8" fill="#1A1220"/>';
+  return s + '</svg>';
+}
+
 /* ============================================================
    TEXTURES : fabriquées une seule fois, rangées dans des variables CSS
    ============================================================ */
@@ -662,6 +827,17 @@ function preparerTextures() {
   fixer('--nl-sapin-r', svgSapinLum(0));
   fixer('--nl-sapin-o', svgSapinLum(1));
   fixer('--nl-sapin-v', svgSapinLum(2));
+  fixer('--nl-s-mont', svgMontagnes());
+  fixer('--nl-s-col', svgStrateVillage(STR_COL, 'base'));
+  fixer('--nl-s-vl', svgStrateVillage(STR_LOIN, 'base'));
+  fixer('--nl-s-vl-f', svgStrateVillage(STR_LOIN, 'fen'));
+  fixer('--nl-s-vp', svgStrateVillage(STR_PROCHE, 'base'));
+  fixer('--nl-s-vp-f', svgStrateVillage(STR_PROCHE, 'fen'));
+  fixer('--nl-s-vp-0', svgStrateVillage(STR_PROCHE, 'l0'));
+  fixer('--nl-s-vp-1', svgStrateVillage(STR_PROCHE, 'l1'));
+  fixer('--nl-s-vp-2', svgStrateVillage(STR_PROCHE, 'l2'));
+  fixer('--nl-s-av', svgAvantPlan());
+  fixer('--nl-bonhomme', svgBonhomme());
 }
 
 /* ============================================================
@@ -694,13 +870,23 @@ function htmlBrique() {
          '<div class="nl-branche nl-br-g"></div><div class="nl-branche nl-br-d"></div>';
 }
 
-function htmlChambre() {
-  return '<div class="nl-rayon-lune"></div><div class="nl-guirlande-mur"></div>' +
-         '<div class="nl-chaussette nl-cs1"></div><div class="nl-chaussette nl-cs2"></div><div class="nl-chaussette nl-cs3"></div>' +
-         '<div class="nl-lambris"></div><div class="nl-plinthe"></div><div class="nl-parquet"></div><div class="nl-tapis"></div>' +
-         '<div class="nl-lit"></div>' +
-         '<div class="nl-sapin"><i class="nl-sp-base"></i><i class="nl-sp-l nl-sp-r"></i><i class="nl-sp-l nl-sp-o"></i><i class="nl-sp-l nl-sp-v"></i></div>' +
-         '<div class="nl-lampe-ch"></div><div class="nl-lampe-sp"></div>';
+function strate(cls, prof, W, H, couches, extra) {
+  var h = '<div class="nl-strate nl-st-' + cls + '" data-prof="' + prof + '" style="height:' + (H + 170) + 'px;">', i;
+  for (i = 0; i < couches.length; i++) {
+    h += '<i class="nl-sa ' + couches[i][0] + '" style="background-image:var(--nl-' + couches[i][1] + ');background-size:' + W + 'px ' + (H + 170) + 'px;"></i>';
+  }
+  return h + (extra || '') + '</div>';
+}
+
+function htmlVillage() {
+  return '<div class="nl-ciel"><i class="nl-etoiles"></i><i class="nl-etoiles nl-etoiles-b"></i><div class="nl-aurore"></div><div class="nl-lune"></div>' +
+         '<i class="nl-filante nl-fl1"></i><i class="nl-filante nl-fl2"></i>' +
+         '<div class="nl-trn-ciel"><div class="nl-traineau-bob">' + svgTraineau() + '</div></div></div>' +
+    strate('mont', .06, 720, 260, [['', 's-mont']]) +
+    strate('col', .2, 600, 210, [['', 's-col']]) +
+    strate('vl', .38, 600, 200, [['', 's-vl'], ['nl-sa-fen', 's-vl-f']]) +
+    strate('vp', .66, 640, 250, [['', 's-vp'], ['nl-sa-fen', 's-vp-f'], ['nl-sa-l0', 's-vp-0'], ['nl-sa-l1', 's-vp-1'], ['nl-sa-l2', 's-vp-2']]) +
+    strate('av', 1, 700, 120, [['', 's-av']], '<i class="nl-bonhomme"></i>');
 }
 
 function construireScene() {
@@ -713,9 +899,9 @@ function construireScene() {
     decor('sucrerie', htmlSucrerie()) +
     decor('liste', htmlListe()) +
     decor('brique', htmlBrique()) +
-    decor('chambre', htmlChambre());
+    '<div class="nl-decor nl-village">' + htmlVillage() + '<div class="nl-teinte"></div></div>';
   document.body.insertBefore(scene, document.body.firstChild);
-  var noms = ['papier', 'atelier', 'sucrerie', 'liste', 'brique', 'chambre'], i;
+  var noms = ['papier', 'atelier', 'sucrerie', 'liste', 'brique', 'village'], i;
   for (i = 0; i < noms.length; i++) { decors[noms[i]] = scene.querySelector('.nl-' + noms[i]); }
 
   graine = 21;
@@ -991,6 +1177,20 @@ function decalerTextures() {
   if (!scene) { return; }
   var y = -((window.pageYOffset * VITESSE_SCROLL) % PERIODE_TEXTURE), t = scene.querySelectorAll('.nl-texture'), i;
   for (i = 0; i < t.length; i++) { transformer(t[i], 0, y); }
+  majStrates();
+}
+
+/* chaque strate se décale selon l'onglet (horizontal) et le défilement (vertical) : plus elle est proche, plus elle bouge */
+function majStrates() {
+  var st = scene.querySelectorAll('.nl-strate'), i, p, x, y;
+  if (st.length === 0) { return; }
+  var idx = INDEX_PAGE[pageAffichee()] || 0, sat = 1 - Math.exp(-(window.pageYOffset || 0) / 500);
+  for (i = 0; i < st.length; i++) {
+    p = parseFloat(st[i].getAttribute('data-prof')) || 0;
+    x = -idx * (4 + 44 * p);
+    y = -sat * (8 + 112 * p);
+    transformer(st[i], x, y);
+  }
 }
 
 function majScene() {
