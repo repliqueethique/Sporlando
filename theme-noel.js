@@ -543,6 +543,68 @@ function svgVillage(fen) {
   return s + '</svg>';
 }
 
+/* ---------- ÉTAT : la chambre ---------- */
+function svgTapisserie() {
+  var s = svgOuvre(120, 120);
+  s += '<rect width="120" height="120" fill="#17304A"/><rect x="60" width="60" height="120" fill="#1C3A58"/>';
+  s += '<path d="M.5 0V120M60.5 0V120" stroke="#E8C458" stroke-opacity=".28" stroke-width="1"/>';
+  s += flocon(30, 30, 8, '#DDEBFF', .2) + flocon(90, 90, 8, '#DDEBFF', .2);
+  s += '<polygon points="' + pointsEtoile(90, 28, 4.5, 2) + '" fill="#E8C458" fill-opacity=".38"/><polygon points="' + pointsEtoile(30, 92, 4.5, 2) + '" fill="#E8C458" fill-opacity=".38"/>';
+  return s + '</svg>';
+}
+
+function svgLambris() {
+  var s = svgOuvre(90, 170);
+  s += '<rect width="90" height="170" fill="#4B2F1A"/>';
+  s += '<rect width="90" height="12" fill="#6B4527"/><rect y="12" width="90" height="3" fill="#2A170A"/><rect width="90" height="2" fill="#fff" fill-opacity=".14"/>';
+  s += '<rect x="10" y="34" width="70" height="116" rx="3" fill="#3E2614" stroke="#2A170A" stroke-width="2"/>';
+  s += '<path d="M12 148V36H78" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="2"/><path d="M78 36V148H12" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width="2"/>';
+  s += '<path d="M0 0V170M90 0V170" stroke="#1B0F06" stroke-opacity=".5" stroke-width="2"/>';
+  return s + '</svg>';
+}
+
+function svgLit() {
+  var s = svgOuvre(240, 150), i;
+  s += '<rect x="14" y="128" width="9" height="16" fill="#3A2210"/><rect x="206" y="128" width="9" height="16" fill="#3A2210"/>';
+  s += '<rect x="4" y="30" width="15" height="114" rx="4" fill="#6B4527" stroke="#2A170A" stroke-width="1.4"/><circle cx="11.5" cy="26" r="7" fill="#E8C458" stroke="#6E4F0E"/>';
+  s += '<rect x="214" y="84" width="14" height="60" rx="4" fill="#6B4527" stroke="#2A170A" stroke-width="1.4"/><circle cx="221" cy="80" r="6" fill="#E8C458" stroke="#6E4F0E"/>';
+  s += '<rect x="16" y="104" width="200" height="30" rx="6" fill="#F3E9D2" stroke="#B8A57A"/>';
+  s += '<rect x="56" y="80" width="160" height="46" rx="12" fill="#B3202E" stroke="#6E0F1B" stroke-width="1.2"/>';
+  s += '<rect x="56" y="96" width="160" height="7" fill="#FFF6E0" fill-opacity=".85"/>';
+  for (i = 0; i < 9; i++) { s += '<circle cx="' + (72 + i * 17) + '" cy="' + (i % 2 ? 112 : 88) + '" r="2.4" fill="#FFF6E0" fill-opacity=".7"/>'; }
+  s += '<ellipse cx="42" cy="90" rx="28" ry="13" fill="#FFFDF5" stroke="#D8C9A6"/><path d="M22 94Q42 102 62 94" fill="none" stroke="#D8C9A6" stroke-opacity=".7"/>';
+  s += '<path d="M60 84Q130 72 214 82" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2"/>';
+  return s + '</svg>';
+}
+
+function svgSapinChambre() {
+  var s = svgOuvre(190, 330), i, b = [[70,70,'#D32F3F'],[118,96,'#E8C458'],[58,150,'#E8C458'],[96,172,'#C8202F'],[138,152,'#FFF6E0'],[40,228,'#C8202F'],[80,246,'#FFF6E0'],[122,232,'#D32F3F'],[160,250,'#E8C458'],[56,284,'#E8C458'],[104,276,'#C8202F'],[146,288,'#FFF6E0']];
+  s += '<defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0F4A27"/><stop offset=".5" stop-color="#2FA05A"/><stop offset="1" stop-color="#0B3D20"/></linearGradient></defs>';
+  s += '<rect x="87" y="288" width="16" height="24" fill="#4A2B14"/>';
+  s += '<path d="M95 14L138 108L116 108L156 192L128 192L176 296L14 296L62 192L34 192L74 108L52 108Z" fill="url(#sg)" stroke="#0A2F18" stroke-width="1.4" stroke-linejoin="round"/>';
+  s += '<path d="M62 132Q95 152 128 132M44 214Q95 242 146 214M28 276Q95 304 162 276" fill="none" stroke="#E8C458" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 5"/>';
+  s += '<path d="M56 304H134L126 328H64Z" fill="#8E1B28" stroke="#4A0A12"/><rect x="56" y="304" width="78" height="6" fill="#E8C458"/>';
+  s += '<rect x="12" y="304" width="36" height="24" fill="#C8202F" stroke="#6E0F1B"/><rect x="28" y="304" width="5" height="24" fill="#E8C458"/>';
+  s += '<rect x="142" y="308" width="36" height="20" fill="#1F9A55" stroke="#0B4A27"/><rect x="157" y="308" width="5" height="20" fill="#FFF6E0"/>';
+  for (i = 0; i < b.length; i++) {
+    s += '<circle cx="' + b[i][0] + '" cy="' + b[i][1] + '" r="7" fill="' + b[i][2] + '" stroke="#00000044"/><circle cx="' + (b[i][0] - 2) + '" cy="' + (b[i][1] - 2.5) + '" r="2" fill="#fff" fill-opacity=".7"/>';
+  }
+  s += '<polygon points="' + pointsEtoile(95, 14, 14, 6) + '" fill="#FFE27A" stroke="#A8791F"/>';
+  return s + '</svg>';
+}
+
+var PTS_SAPIN = [[95,52],[84,92],[108,96],[72,134],[96,142],[120,134],[62,176],[86,184],[110,182],[134,178],[60,222],[84,228],[108,226],[130,222],[40,264],[66,270],[92,268],[120,264],[148,268],[100,244]];
+function svgSapinLum(c) {
+  var s = svgOuvre(190, 330), col = COULS_AMP[c], i, p;
+  s += '<defs><radialGradient id="sl"><stop offset="0" stop-color="' + col + '" stop-opacity=".9"/><stop offset=".45" stop-color="' + col + '" stop-opacity=".3"/><stop offset="1" stop-color="' + col + '" stop-opacity="0"/></radialGradient></defs>';
+  for (i = 0; i < PTS_SAPIN.length; i++) {
+    if (i % 3 !== c) { continue; }
+    p = PTS_SAPIN[i];
+    s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="11" fill="url(#sl)"/><circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.2" fill="' + col + '"/><circle cx="' + (p[0] - .8) + '" cy="' + (p[1] - 1) + '" r="1" fill="#fff" fill-opacity=".85"/>';
+  }
+  return s + '</svg>';
+}
+
 /* ============================================================
    TEXTURES : fabriquées une seule fois, rangées dans des variables CSS
    ============================================================ */
@@ -593,6 +655,13 @@ function preparerTextures() {
   fixer('--nl-vitre', svgVitre());
   fixer('--nl-village', svgVillage(false));
   fixer('--nl-fenetres', svgVillage(true));
+  fixer('--nl-tapisserie', svgTapisserie());
+  fixer('--nl-lambris', svgLambris());
+  fixer('--nl-lit', svgLit());
+  fixer('--nl-sapin-base', svgSapinChambre());
+  fixer('--nl-sapin-r', svgSapinLum(0));
+  fixer('--nl-sapin-o', svgSapinLum(1));
+  fixer('--nl-sapin-v', svgSapinLum(2));
 }
 
 /* ============================================================
@@ -625,11 +694,13 @@ function htmlBrique() {
          '<div class="nl-branche nl-br-g"></div><div class="nl-branche nl-br-d"></div>';
 }
 
-function htmlNuit() {
-  return '<div class="nl-aurore"></div><div class="nl-lune"></div>' +
-         '<i class="nl-filante nl-fl1"></i><i class="nl-filante nl-fl2"></i>' +
-         '<div class="nl-trn-ciel"><div class="nl-traineau-bob">' + svgTraineau() + '</div></div>' +
-         '<div class="nl-village"></div><div class="nl-village nl-village-fen"></div>';
+function htmlChambre() {
+  return '<div class="nl-rayon-lune"></div><div class="nl-guirlande-mur"></div>' +
+         '<div class="nl-chaussette nl-cs1"></div><div class="nl-chaussette nl-cs2"></div><div class="nl-chaussette nl-cs3"></div>' +
+         '<div class="nl-lambris"></div><div class="nl-plinthe"></div><div class="nl-parquet"></div><div class="nl-tapis"></div>' +
+         '<div class="nl-lit"></div>' +
+         '<div class="nl-sapin"><i class="nl-sp-base"></i><i class="nl-sp-l nl-sp-r"></i><i class="nl-sp-l nl-sp-o"></i><i class="nl-sp-l nl-sp-v"></i></div>' +
+         '<div class="nl-lampe-ch"></div><div class="nl-lampe-sp"></div>';
 }
 
 function construireScene() {
@@ -642,9 +713,9 @@ function construireScene() {
     decor('sucrerie', htmlSucrerie()) +
     decor('liste', htmlListe()) +
     decor('brique', htmlBrique()) +
-    decor('nuit', htmlNuit());
+    decor('chambre', htmlChambre());
   document.body.insertBefore(scene, document.body.firstChild);
-  var noms = ['papier', 'atelier', 'sucrerie', 'liste', 'brique', 'nuit'], i;
+  var noms = ['papier', 'atelier', 'sucrerie', 'liste', 'brique', 'chambre'], i;
   for (i = 0; i < noms.length; i++) { decors[noms[i]] = scene.querySelector('.nl-' + noms[i]); }
 
   graine = 21;
@@ -933,7 +1004,7 @@ function majScene() {
   preparerAvent();
   poserIcone();
   demarrerReflets();
-  var page = pageAffichee(), nom = SCENE_PAR_PAGE[page] || 'nuit', k, i;
+  var page = pageAffichee(), nom = SCENE_PAR_PAGE[page] || 'chambre', k, i;
   if (nom !== sceneCourante) {
     for (k in decors) {
       if (decors.hasOwnProperty(k)) {

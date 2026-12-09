@@ -563,97 +563,98 @@
 
 /* ============================================================
    13. ÉTAT : « LA VEILLÉE »
-   Une fenêtre givrée sur la nuit de Noël : aurore, lune, village endormi,
-   rideaux, neige sur le rebord, boules de Noël et étiquettes cadeaux suspendues.
+   Une chambre la nuit de Noël ; au milieu, une fenêtre à carreaux ouverte sur la nuit.
    ============================================================ */
 
-/* --- Décor : la nuit --- */
-.nl-nuit { background: linear-gradient(180deg, #040A1C 0%, #0A1B45 42%, #143262 74%, #1D4B70 100%); }
-.nl-nuit .nl-texture { background-image: var(--nl-etoiles); }
-.nl-nuit .nl-teinte { background: radial-gradient(ellipse at 50% 38%, rgba(0,0,0,0) 30%, rgba(1,5,18,.6) 100%); }
-
-.nl-aurore {
-  position: absolute; top: 0; left: 0; right: 0; height: 58%;
+/* --- Décor : la chambre --- */
+.nl-chambre { background: #17304A; }
+.nl-chambre .nl-texture { background-image: var(--nl-tapisserie); background-size: 120px 120px; }
+.nl-chambre .nl-teinte {
   background:
-    radial-gradient(ellipse 55% 38% at 28% 34%, rgba(80,255,170,.24), rgba(80,255,170,0) 72%),
-    radial-gradient(ellipse 48% 30% at 74% 22%, rgba(150,120,255,.22), rgba(150,120,255,0) 72%);
-  animation: nlAurore 16s ease-in-out infinite alternate;
+    radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 35%, rgba(6,3,10,.62) 100%),
+    linear-gradient(180deg, rgba(4,8,20,.45), rgba(4,8,20,.1) 40%, rgba(4,8,20,.35));
 }
-@keyframes nlAurore {
-  from { opacity: .5; transform: translate3d(-3%,0,0) scaleX(1); }
-  to   { opacity: 1;  transform: translate3d(3%,2%,0) scaleX(1.1); }
+.nl-rayon-lune {
+  position: absolute; top: -6%; left: 20%; width: 38%; height: 112%;
+  background: linear-gradient(180deg, rgba(190,215,255,.18), rgba(190,215,255,0) 88%);
+  -webkit-transform: skewX(-16deg); transform: skewX(-16deg);
+  animation: nlLueur 8s ease-in-out infinite;
+}
+.nl-guirlande-mur { position: absolute; top: 78px; left: 0; right: 0; height: 30px; background: var(--nl-swag) repeat-x 0 0 / 120px 30px; }
+.nl-chambre .nl-chaussette { top: 100px; }
+.nl-lambris { position: absolute; left: 0; right: 0; bottom: 166px; height: 170px; background: var(--nl-lambris) repeat-x left bottom / 90px 170px; }
+.nl-plinthe { position: absolute; left: 0; right: 0; bottom: 150px; height: 16px; background: linear-gradient(180deg, #8B5A2B, #5A3A20 55%, #2A170A); }
+.nl-parquet {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 150px;
+  background-image: linear-gradient(180deg, rgba(0,0,0,.5), rgba(0,0,0,.12)), var(--nl-planches);
+  background-size: 100% 100%, 240px 240px; background-repeat: no-repeat, repeat;
+}
+.nl-tapis {
+  position: absolute; left: 22%; bottom: 22px; width: 56%; max-width: 440px; height: 78px; border-radius: 50%;
+  background: radial-gradient(ellipse at center, #A5182A 0, #A5182A 52%, #FFF6E0 53%, #FFF6E0 56%, #8E1B28 57%, #8E1B28 76%, #E8C458 77%, #E8C458 81%, #5E0C16 82%, #5E0C16 100%);
+  box-shadow: 0 6px 10px rgba(0,0,0,.5);
+}
+.nl-lit { position: absolute; left: -24px; bottom: 118px; width: 240px; height: 150px; background: var(--nl-lit) no-repeat center bottom / contain; }
+.nl-sapin { position: absolute; right: -14px; bottom: 120px; width: 190px; height: 330px; }
+.nl-sapin i { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background-repeat: no-repeat; background-size: 100% 100%; }
+.nl-sp-base { background-image: var(--nl-sapin-base); }
+.nl-sp-r { background-image: var(--nl-sapin-r); animation: nlClignA 2.6s ease-in-out infinite; }
+.nl-sp-o { background-image: var(--nl-sapin-o); animation: nlClignB 3.1s ease-in-out infinite; }
+.nl-sp-v { background-image: var(--nl-sapin-v); animation: nlClignC 2.2s ease-in-out infinite; }
+.nl-lampe-ch {
+  position: absolute; left: -90px; top: 34%; width: 340px; height: 340px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,190,100,.3), rgba(255,150,60,.1) 45%, rgba(255,130,40,0) 70%);
+  animation: nlLueur 4.6s ease-in-out infinite;
+}
+.nl-lampe-sp {
+  position: absolute; right: -100px; bottom: 90px; width: 380px; height: 380px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,200,120,.22), rgba(255,160,70,.08) 45%, rgba(255,140,50,0) 70%);
+  animation: nlLueur 3.7s ease-in-out infinite;
 }
 
-.nl-lune {
-  position: absolute; top: 76px; right: 84px; width: 176px; height: 176px;
-  background: var(--nl-lune) no-repeat center / contain;
-  animation: nlLueur 7s ease-in-out infinite;
-}
-
-.nl-filante {
-  position: absolute; width: 110px; height: 2px; border-radius: 2px; opacity: 0;
-  background: linear-gradient(90deg, rgba(255,255,255,0), #FFFFFF);
-  box-shadow: 0 0 6px rgba(200,225,255,.9);
-  animation: nlFilante 11s linear infinite;
-}
-.nl-fl1 { top: 14%; left: 16%; }
-.nl-fl2 { top: 26%; left: 52%; animation-duration: 15s; animation-delay: -7s; }
-@keyframes nlFilante {
-  0%, 90% { opacity: 0; transform: translate3d(0,0,0) rotate(24deg); }
-  91%     { opacity: 1; }
-  100%    { opacity: 0; transform: translate3d(240px,108px,0) rotate(24deg); }
-}
-
-/* le traîneau traverse le ciel, puis longue pause */
-.nl-trn-ciel { position: absolute; top: 19%; left: 0; width: 170px; height: 56px; opacity: .85; animation: nlVolCiel 70s linear infinite; }
-@keyframes nlVolCiel {
-  0%   { transform: translate3d(-300px,0,0) scale(.55); }
-  24%  { transform: translate3d(112vw,-34px,0) scale(.55); }
-  100% { transform: translate3d(112vw,-34px,0) scale(.55); }
-}
-
-.nl-village { position: absolute; left: 0; right: 0; bottom: 0; height: 170px; background: var(--nl-village) repeat-x left bottom / 480px 170px; }
-.nl-village-fen { background-image: var(--nl-fenetres); animation: nlLueur 3.4s ease-in-out infinite; }
-
-/* --- La carte « Ressenti du jour » = fenêtre à arche, rideaux, neige sur le rebord --- */
+/* --- La carte « Ressenti du jour » = fenêtre à arche et carreaux --- */
 :root[data-theme="paindepice"] #page-etat .ressenti-carte {
   position: relative; overflow: hidden;
-  margin-top: 6px; padding: 44px 20px 34px;
-  border: 10px solid transparent;
-  border-radius: 110px 110px 12px 12px / 64px 64px 12px 12px;
+  margin-top: 6px; padding: 46px 22px 20px;
+  border: solid transparent; border-width: 10px 10px 20px;      /* le bas plus épais = le rebord de la fenêtre */
+  border-radius: 50% 50% 12px 12px / 96px 96px 12px 12px;      /* demi-ovale continu : plus de zone plate */
   background-color: #0C1A33;
   background-image:
-    radial-gradient(ellipse at 50% 112%, rgba(255,184,84,.34), rgba(255,150,50,0) 62%),
+    linear-gradient(90deg, #2A170A, #7A4E28 30%, #A06A38 50%, #6B4527 70%, #2A170A),   /* montant central */
+    linear-gradient(180deg, #A06A38, #7A4E28 40%, #2A170A),                            /* traverse de l'arche */
+    linear-gradient(180deg, #A06A38, #7A4E28 40%, #2A170A),                            /* traverse 1 */
+    linear-gradient(180deg, #A06A38, #7A4E28 40%, #2A170A),                            /* traverse 2 */
+    var(--nl-lune),
+    var(--nl-fenetres),
+    var(--nl-village),
     var(--nl-vitre),
-    linear-gradient(180deg, #17315C 0%, #0C1A33 100%),
+    var(--nl-etoiles),
+    linear-gradient(180deg, #071536 0%, #0F2A5C 40%, #173A70 75%, #1E4C78 100%),
     linear-gradient(rgba(0,0,0,.28), rgba(0,0,0,.28)),
     var(--nl-planches);
-  background-size: 100% 100%, 140px 140px, 100% 100%, 100% 100%, 240px 240px;
-  background-repeat: no-repeat, repeat, no-repeat, no-repeat, repeat;
-  background-origin: padding-box, padding-box, padding-box, border-box, border-box;
-  background-clip: padding-box, padding-box, padding-box, border-box, border-box;
+  background-size: 9px 100%, 100% 9px, 100% 9px, 100% 9px, 76px 76px, 300px 106px, 300px 106px, 140px 140px, 240px 240px, 100% 100%, 100% 100%, 240px 240px;
+  background-position: 50% 93px, 0 84px, 0 38%, 0 70%, 50% -16px, 0 100%, 0 100%, 0 0, 0 0, 0 0, 0 0, 0 0;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat-x, repeat-x, repeat, repeat, no-repeat, no-repeat, repeat;
+  background-origin: padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, border-box, border-box;
+  background-clip: padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, border-box, border-box;
   box-shadow: inset 0 0 0 2px rgba(255,214,120,.5), inset 0 0 30px rgba(0,0,0,.55), 0 0 0 2px #2A170A, 0 0 0 3px rgba(232,196,88,.55), 0 12px 24px rgba(0,0,0,.6);
 }
-/* rideaux rouges de chaque côté */
+/* rideaux : de haut en bas, avec une embrasse dorée */
 :root[data-theme="paindepice"] #page-etat .ressenti-carte::before {
   content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none;
   background-image:
+    linear-gradient(#F7DE8A, #B8861E), linear-gradient(#F7DE8A, #B8861E),
     repeating-linear-gradient(90deg, #4A0A16 0, #9C1C30 4px, #4A0A16 8px),
     repeating-linear-gradient(90deg, #4A0A16 0, #9C1C30 4px, #4A0A16 8px);
-  background-size: 18px 64%, 18px 64%;
-  background-position: left top, right top;
-  background-repeat: no-repeat, no-repeat;
-}
-/* neige sur le rebord */
-:root[data-theme="paindepice"] #page-etat .ressenti-carte::after {
-  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 24px; pointer-events: none;
-  background: var(--nl-chantilly) repeat-x left bottom / 48px 24px;
+  background-size: 20px 7px, 20px 7px, 20px 100%, 20px 100%;
+  background-position: left 62%, right 62%, left top, right top;
+  background-repeat: no-repeat;
 }
 :root[data-theme="paindepice"] #page-etat .ressenti-carte > *:not(.nl-reflet) { position: relative; z-index: 1; }
 
 /* titre */
 :root[data-theme="paindepice"] #page-etat .ressenti-carte .carte-titre {
-  text-align: center; margin-bottom: 14px;
+  text-align: center; margin-bottom: 30px;
   font-family: var(--police-titre); font-size: 26px; font-weight: 700; letter-spacing: .03em;
   color: #F7DE8A; text-shadow: 0 2px 0 #5A0A14, 0 0 12px rgba(255,214,110,.7);
 }
@@ -685,7 +686,6 @@
     radial-gradient(circle at 50% 70%, rgba(255,205,100,.45), rgba(40,25,5,.9));
   box-shadow: inset 0 -6px 10px rgba(0,0,0,.4), 0 0 16px rgba(255,205,100,.5), 0 3px 8px rgba(0,0,0,.5);
 }
-/* jauges : rubans sucre d'orge */
 :root[data-theme="paindepice"] #page-etat .ressenti-carte .prete-piste,
 :root[data-theme="paindepice"] #page-etat .ressenti-carte .prete-mini { border: 1px solid #B8912B; background: rgba(0,0,0,.45); }
 :root[data-theme="paindepice"] #page-etat .ressenti-carte .prete-piste i,
@@ -712,7 +712,7 @@
 /* --- Humeur / fatigue / stress : verre fumé, boules de Noël --- */
 :root[data-theme="paindepice"] #page-etat .ressenti-carte .ressenti-ligne:not(.booleens-ligne) {
   border: 1px solid rgba(232,196,88,.35); border-radius: 16px;
-  background-color: rgba(6,14,32,.55);
+  background-color: rgba(6,14,32,.72);
   background-image: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,0) 40%);
   box-shadow: inset 0 0 14px rgba(0,0,0,.4);
 }
@@ -795,12 +795,10 @@
 }
 :root[data-theme="paindepice"] #page-etat .ressenti-carte .booleen-emoji-btn[data-actif="true"]::after { color: #A5182A; }
 
-/* --- Calme : plus aucun mouvement si l'appareil le demande ou si NOEL_ANIME = false --- */
-:root.nl-calme .nl-nuit *, :root.nl-calme .nl-aurore, :root.nl-calme .nl-lune, :root.nl-calme .nl-filante, :root.nl-calme .nl-trn-ciel, :root.nl-calme .nl-village-fen,
+/* --- Calme --- */
 :root.nl-calme[data-theme="paindepice"] #page-etat .booleen-emoji-btn,
 :root.nl-calme[data-theme="paindepice"] #page-etat .booleens-ligne::after,
 :root.nl-calme[data-theme="paindepice"] #page-etat .carte-titre::before,
 :root.nl-calme[data-theme="paindepice"] #page-etat .carte-titre::after,
 :root.nl-calme[data-theme="paindepice"] #page-etat .sommeil-ligne::before,
 :root.nl-calme[data-theme="paindepice"] #page-etat .sommeil-ligne::after { -webkit-animation: none !important; animation: none !important; }
-:root.nl-calme .nl-trn-ciel { opacity: 0; }
