@@ -452,6 +452,97 @@ function svgSucette() {
   return s + '</svg>';
 }
 
+/* ---------- ÉTAT : « La veillée » (nuit de Noël) ---------- */
+function svgEtoiles() {
+  var s = svgOuvre(240, 240), i, x, y;
+  for (i = 0; i < 52; i++) {
+    s += '<circle cx="' + f1(alea(4, 236)) + '" cy="' + f1(alea(4, 236)) + '" r="' + f1(alea(.5, 1.5)) + '" fill="' + choix(['#FFFFFF', '#DCEBFF', '#FFF1C4']) + '" fill-opacity="' + f1(alea(.3, .9)) + '"/>';
+  }
+  for (i = 0; i < 6; i++) {
+    x = alea(12, 228); y = alea(12, 228);
+    s += '<path d="M' + f1(x - 5) + ' ' + f1(y) + 'H' + f1(x + 5) + 'M' + f1(x) + ' ' + f1(y - 5) + 'V' + f1(y + 5) + '" stroke="#FFF6D8" stroke-opacity=".7" stroke-width=".9" stroke-linecap="round"/>';
+    s += '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="1.3" fill="#FFFFFF"/>';
+  }
+  return s + '</svg>';
+}
+
+function svgLune() {
+  var s = svgOuvre(176, 176), i, cr = [[-12, -10, 8], [10, -20, 5], [14, 8, 10], [-18, 14, 6], [2, 22, 4]];
+  s += '<defs><radialGradient id="lh"><stop offset="0" stop-color="#FFF6D0" stop-opacity=".55"/><stop offset=".5" stop-color="#BFD4FF" stop-opacity=".14"/><stop offset="1" stop-color="#BFD4FF" stop-opacity="0"/></radialGradient>' +
+       '<radialGradient id="ld" cx=".38" cy=".34" r=".8"><stop offset="0" stop-color="#FFFDF0"/><stop offset=".7" stop-color="#F3E5B0"/><stop offset="1" stop-color="#D2BF85"/></radialGradient></defs>';
+  s += '<circle cx="88" cy="88" r="86" fill="url(#lh)"/><circle cx="88" cy="88" r="40" fill="url(#ld)"/>';
+  for (i = 0; i < cr.length; i++) {
+    s += '<circle cx="' + (88 + cr[i][0]) + '" cy="' + (88 + cr[i][1]) + '" r="' + cr[i][2] + '" fill="#C9B778" fill-opacity=".45"/>';
+  }
+  return s + '</svg>';
+}
+
+function svgVitre() {   /* givre léger sur la vitre de la fenêtre */
+  var s = svgOuvre(140, 140), i;
+  s += flocon(30, 34, 9, '#DDEBFF', .16) + flocon(104, 92, 7, '#DDEBFF', .13) + flocon(76, 20, 4, '#FFFFFF', .12);
+  for (i = 0; i < 16; i++) { s += '<circle cx="' + f1(alea(2, 138)) + '" cy="' + f1(alea(2, 138)) + '" r="' + f1(alea(.5, 1.2)) + '" fill="#FFFFFF" fill-opacity=".2"/>'; }
+  s += '<polygon points="' + pointsEtoile(112, 28, 4, 1.8) + '" fill="#FFE9A0" fill-opacity=".35"/>';
+  return s + '</svg>';
+}
+
+function sapinNuit(x, y, h, col) {
+  var w = h * 0.55;
+  return '<path d="M' + f1(x) + ' ' + f1(y - h) + 'L' + f1(x + w * .5) + ' ' + f1(y - h * .45) + 'L' + f1(x + w * .28) + ' ' + f1(y - h * .45) + 'L' + f1(x + w * .62) + ' ' + f1(y) + 'L' + f1(x - w * .62) + ' ' + f1(y) + 'L' + f1(x - w * .28) + ' ' + f1(y - h * .45) + 'L' + f1(x - w * .5) + ' ' + f1(y - h * .45) + 'Z" fill="' + col + '"/>' +
+    '<path d="M' + f1(x) + ' ' + f1(y - h) + 'L' + f1(x + w * .17) + ' ' + f1(y - h * .78) + 'L' + f1(x - w * .17) + ' ' + f1(y - h * .78) + 'Z" fill="#EAF3FF" fill-opacity=".85"/>';
+}
+
+/* maisons du village : [x, largeur, hauteur, sol] — identiques dans les deux calques (décor + fenêtres allumées) */
+var MAISONS_NUIT = [[34, 48, 30, 140], [150, 40, 26, 144], [292, 56, 34, 138], [404, 42, 28, 142]];
+
+function maisonNuit(c, fen) {
+  var x = c[0], w = c[1], h = c[2], top = c[3] - h, f = [.18, .58], s = '', i, wx, wy;
+  if (!fen) {
+    s += '<rect x="' + f1(x + w * .72) + '" y="' + f1(top - h * .62) + '" width="6" height="' + f1(h * .5) + '" fill="#141A36"/>';
+    s += '<rect x="' + f1(x + w * .72 - .5) + '" y="' + f1(top - h * .62 - 1) + '" width="7" height="2.4" fill="#F2F8FF"/>';
+    s += '<rect x="' + x + '" y="' + top + '" width="' + w + '" height="' + h + '" fill="#1A2140"/>';
+    s += '<polygon points="' + f1(x - 5) + ',' + top + ' ' + f1(x + w / 2) + ',' + f1(top - h * .7) + ' ' + f1(x + w + 5) + ',' + top + '" fill="#2A2150"/>';
+    s += '<path d="M' + f1(x - 5) + ' ' + top + 'L' + f1(x + w / 2) + ' ' + f1(top - h * .7) + 'L' + f1(x + w + 5) + ' ' + top + '" fill="none" stroke="#F2F8FF" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>';
+  }
+  for (i = 0; i < 2; i++) {
+    wx = x + w * f[i]; wy = top + h * .34;
+    if (fen) {
+      s += '<circle cx="' + f1(wx + 4) + '" cy="' + f1(wy + 4.5) + '" r="12" fill="url(#hg)"/><rect x="' + f1(wx) + '" y="' + f1(wy) + '" width="8" height="9" fill="#FFD27A"/>';
+      s += '<path d="M' + f1(wx + 4) + ' ' + f1(wy) + 'v9M' + f1(wx) + ' ' + f1(wy + 4.5) + 'h8" stroke="#8A4A12" stroke-width=".8"/>';
+    } else {
+      s += '<rect x="' + f1(wx) + '" y="' + f1(wy) + '" width="8" height="9" fill="#0E1430"/>';
+    }
+  }
+  return s;
+}
+
+function svgVillage(fen) {
+  var s = svgOuvre(480, 170), i;
+  function rang(liste, y, col) {   /* répète chaque sapin de part et d'autre pour que la tuile se raccorde */
+    var r = '', a, k, x;
+    for (a = 0; a < liste.length; a++) {
+      for (k = -480; k <= 480; k += 480) {
+        x = liste[a][0] + k;
+        if (x > -40 && x < 520) { r += sapinNuit(x, y, liste[a][1], col); }
+      }
+    }
+    return r;
+  }
+  s += '<defs><radialGradient id="hg"><stop offset="0" stop-color="#FFC866" stop-opacity=".75"/><stop offset="1" stop-color="#FFC866" stop-opacity="0"/></radialGradient>' +
+       '<linearGradient id="nh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9CDEA"/><stop offset="1" stop-color="#7F9CC8"/></linearGradient>' +
+       '<linearGradient id="nf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2F8FF"/><stop offset="1" stop-color="#C5D8F2"/></linearGradient></defs>';
+  if (!fen) {
+    s += '<path d="M0 112Q70 84 150 104T300 98T420 106T480 112V170H0Z" fill="#1B3560"/>';
+    s += rang([[12, 40], [88, 50], [128, 38], [210, 46], [262, 52], [336, 40], [452, 48]], 120, '#10264A');
+    s += '<path d="M0 138Q60 126 130 138T260 134T380 140T480 138V170H0Z" fill="url(#nh)"/>';
+  }
+  for (i = 0; i < MAISONS_NUIT.length; i++) { s += maisonNuit(MAISONS_NUIT[i], fen); }
+  if (!fen) {
+    s += rang([[6, 54], [100, 60], [236, 50], [372, 58]], 152, '#0B1E36');
+    s += '<path d="M0 156Q80 146 170 156T340 154T480 156V170H0Z" fill="url(#nf)"/>';
+  }
+  return s + '</svg>';
+}
+
 /* ============================================================
    TEXTURES : fabriquées une seule fois, rangées dans des variables CSS
    ============================================================ */
@@ -497,6 +588,11 @@ function preparerTextures() {
   fixer('--nl-sucette', svgSucette());
   fixer('--nl-chaussette', svgChaussette());
   fixer('--nl-bougeoir', svgBougeoir());
+  fixer('--nl-etoiles', svgEtoiles());
+  fixer('--nl-lune', svgLune());
+  fixer('--nl-vitre', svgVitre());
+  fixer('--nl-village', svgVillage(false));
+  fixer('--nl-fenetres', svgVillage(true));
 }
 
 /* ============================================================
@@ -529,6 +625,13 @@ function htmlBrique() {
          '<div class="nl-branche nl-br-g"></div><div class="nl-branche nl-br-d"></div>';
 }
 
+function htmlNuit() {
+  return '<div class="nl-aurore"></div><div class="nl-lune"></div>' +
+         '<i class="nl-filante nl-fl1"></i><i class="nl-filante nl-fl2"></i>' +
+         '<div class="nl-trn-ciel"><div class="nl-traineau-bob">' + svgTraineau() + '</div></div>' +
+         '<div class="nl-village"></div><div class="nl-village nl-village-fen"></div>';
+}
+
 function construireScene() {
   if (scene) { return; }
   scene = document.createElement('div');
@@ -538,9 +641,10 @@ function construireScene() {
     decor('atelier', htmlAtelier()) +
     decor('sucrerie', htmlSucrerie()) +
     decor('liste', htmlListe()) +
-    decor('brique', htmlBrique());
+    decor('brique', htmlBrique()) +
+    decor('nuit', htmlNuit());
   document.body.insertBefore(scene, document.body.firstChild);
-  var noms = ['papier', 'atelier', 'sucrerie', 'liste', 'brique'], i;
+  var noms = ['papier', 'atelier', 'sucrerie', 'liste', 'brique', 'nuit'], i;
   for (i = 0; i < noms.length; i++) { decors[noms[i]] = scene.querySelector('.nl-' + noms[i]); }
 
   graine = 21;
@@ -829,7 +933,7 @@ function majScene() {
   preparerAvent();
   poserIcone();
   demarrerReflets();
-  var page = pageAffichee(), nom = SCENE_PAR_PAGE[page] || 'papier', k, i;
+  var page = pageAffichee(), nom = SCENE_PAR_PAGE[page] || 'nuit', k, i;
   if (nom !== sceneCourante) {
     for (k in decors) {
       if (decors.hasOwnProperty(k)) {
