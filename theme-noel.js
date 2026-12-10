@@ -870,6 +870,15 @@ function htmlBrique() {
          '<div class="nl-branche nl-br-g"></div><div class="nl-branche nl-br-d"></div>';
 }
 
+function htmlChambre() {
+  return '<div class="nl-rayon-lune"></div><div class="nl-guirlande-mur"></div>' +
+         '<div class="nl-chaussette nl-cs1"></div><div class="nl-chaussette nl-cs2"></div><div class="nl-chaussette nl-cs3"></div>' +
+         '<div class="nl-lambris"></div><div class="nl-plinthe"></div><div class="nl-parquet"></div><div class="nl-tapis"></div>' +
+         '<div class="nl-lit"></div>' +
+         '<div class="nl-sapin"><i class="nl-sp-base"></i><i class="nl-sp-l nl-sp-r"></i><i class="nl-sp-l nl-sp-o"></i><i class="nl-sp-l nl-sp-v"></i></div>' +
+         '<div class="nl-lampe-ch"></div><div class="nl-lampe-sp"></div>';
+}
+
 function strate(cls, prof, W, H, couches, extra) {
   var h = '<div class="nl-strate nl-st-' + cls + '" data-prof="' + prof + '" style="height:' + (H + 170) + 'px;">', i;
   for (i = 0; i < couches.length; i++) {
@@ -878,7 +887,7 @@ function strate(cls, prof, W, H, couches, extra) {
   return h + (extra || '') + '</div>';
 }
 
-function htmlVillage() {
+function htmlVitre() {
   return '<div class="nl-ciel"><i class="nl-etoiles"></i><i class="nl-etoiles nl-etoiles-b"></i><div class="nl-aurore"></div><div class="nl-lune"></div>' +
          '<i class="nl-filante nl-fl1"></i><i class="nl-filante nl-fl2"></i>' +
          '<div class="nl-trn-ciel"><div class="nl-traineau-bob">' + svgTraineau() + '</div></div></div>' +
@@ -886,7 +895,18 @@ function htmlVillage() {
     strate('col', .2, 600, 210, [['', 's-col']]) +
     strate('vl', .38, 600, 200, [['', 's-vl'], ['nl-sa-fen', 's-vl-f']]) +
     strate('vp', .66, 640, 250, [['', 's-vp'], ['nl-sa-fen', 's-vp-f'], ['nl-sa-l0', 's-vp-0'], ['nl-sa-l1', 's-vp-1'], ['nl-sa-l2', 's-vp-2']]) +
-    strate('av', 1, 700, 120, [['', 's-av']], '<i class="nl-bonhomme"></i>');
+    strate('av', 1, 700, 120, [['', 's-av']], '<i class="nl-bonhomme"></i>') +
+    '<i class="nl-croisillons"></i>';
+}
+
+/* le paysage est glissé dans la carte « Ressenti du jour », derrière le contenu */
+function equiperEtat() {
+  var carte = document.querySelector('#page-etat .ressenti-carte');
+  if (!carte || carte.querySelector('.nl-vitre-scene')) { return; }
+  var d = document.createElement('div');
+  d.className = 'nl-vitre-scene';
+  d.innerHTML = htmlVitre();
+  carte.insertBefore(d, carte.firstChild);
 }
 
 function construireScene() {
@@ -899,9 +919,9 @@ function construireScene() {
     decor('sucrerie', htmlSucrerie()) +
     decor('liste', htmlListe()) +
     decor('brique', htmlBrique()) +
-    '<div class="nl-decor nl-village">' + htmlVillage() + '<div class="nl-teinte"></div></div>';
+    decor('chambre', htmlChambre());
   document.body.insertBefore(scene, document.body.firstChild);
-  var noms = ['papier', 'atelier', 'sucrerie', 'liste', 'brique', 'village'], i;
+  var noms = ['papier', 'atelier', 'sucrerie', 'liste', 'brique', 'chambre'], i;
   for (i = 0; i < noms.length; i++) { decors[noms[i]] = scene.querySelector('.nl-' + noms[i]); }
 
   graine = 21;
@@ -1180,16 +1200,19 @@ function decalerTextures() {
   majStrates();
 }
 
-/* chaque strate se décale selon l'onglet (horizontal) et le défilement (vertical) : plus elle est proche, plus elle bouge */
+/* parallaxe dans la fenêtre : selon la position de la carte à l'écran, chaque strate dérive plus ou moins (les proches bougent plus) */
 function majStrates() {
-  var st = scene.querySelectorAll('.nl-strate'), i, p, x, y;
+  var carte = document.querySelector('#page-etat .ressenti-carte');
+  if (!carte || !estNoel()) { return; }
+  var st = carte.querySelectorAll('.nl-strate');
   if (st.length === 0) { return; }
-  var idx = INDEX_PAGE[pageAffichee()] || 0, sat = 1 - Math.exp(-(window.pageYOffset || 0) / 500);
+  var r = carte.getBoundingClientRect();
+  if (!r.height) { return; }
+  var p = ((r.top + r.height / 2) - window.innerHeight / 2) / window.innerHeight, i, prof;
+  p = Math.max(-1.2, Math.min(1.2, p));
   for (i = 0; i < st.length; i++) {
-    p = parseFloat(st[i].getAttribute('data-prof')) || 0;
-    x = -idx * (4 + 44 * p);
-    y = -sat * (8 + 112 * p);
-    transformer(st[i], x, y);
+    prof = parseFloat(st[i].getAttribute('data-prof')) || 0;
+    transformer(st[i], p * 90 * prof, p * 36 * prof);
   }
 }
 
@@ -1201,6 +1224,7 @@ function majScene() {
   poserEntete();
   equiperMeteo();
   equiperSeance();
+  equiperEtat();
   preparerAvent();
   poserIcone();
   demarrerReflets();

@@ -566,15 +566,71 @@
    Une chambre la nuit de Noël ; au milieu, une fenêtre à carreaux ouverte sur la nuit.
    ============================================================ */
 
-/* --- Décor : le village sous la neige --- */
-.nl-village { background: linear-gradient(180deg, #040A1C 0%, #0A1B45 38%, #143262 66%, #2A5A86 100%); }
-.nl-village .nl-teinte { background: radial-gradient(ellipse at 50% 42%, rgba(0,0,0,0) 40%, rgba(1,5,18,.5) 100%); }
+/* --- Décor de la page : la chambre --- */
+.nl-chambre { background: #17304A; }
+.nl-chambre .nl-texture { background-image: var(--nl-tapisserie); background-size: 120px 120px; }
+.nl-chambre .nl-teinte {
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 35%, rgba(6,3,10,.62) 100%),
+    linear-gradient(180deg, rgba(4,8,20,.45), rgba(4,8,20,.1) 40%, rgba(4,8,20,.35));
+}
+.nl-rayon-lune {
+  position: absolute; top: -6%; left: 20%; width: 38%; height: 112%;
+  background: linear-gradient(180deg, rgba(190,215,255,.18), rgba(190,215,255,0) 88%);
+  -webkit-transform: skewX(-16deg); transform: skewX(-16deg);
+  animation: nlLueur 8s ease-in-out infinite;
+}
+.nl-guirlande-mur { position: absolute; top: 78px; left: 0; right: 0; height: 30px; background: var(--nl-swag) repeat-x 0 0 / 120px 30px; }
+.nl-chambre .nl-chaussette { top: 100px; }
+.nl-lambris { position: absolute; left: 0; right: 0; bottom: 166px; height: 170px; background: var(--nl-lambris) repeat-x left bottom / 90px 170px; }
+.nl-plinthe { position: absolute; left: 0; right: 0; bottom: 150px; height: 16px; background: linear-gradient(180deg, #8B5A2B, #5A3A20 55%, #2A170A); }
+.nl-parquet {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 150px;
+  background-image: linear-gradient(180deg, rgba(0,0,0,.5), rgba(0,0,0,.12)), var(--nl-planches);
+  background-size: 100% 100%, 240px 240px; background-repeat: no-repeat, repeat;
+}
+.nl-tapis {
+  position: absolute; left: 22%; bottom: 22px; width: 56%; max-width: 440px; height: 78px; border-radius: 50%;
+  background: radial-gradient(ellipse at center, #A5182A 0, #A5182A 52%, #FFF6E0 53%, #FFF6E0 56%, #8E1B28 57%, #8E1B28 76%, #E8C458 77%, #E8C458 81%, #5E0C16 82%, #5E0C16 100%);
+  box-shadow: 0 6px 10px rgba(0,0,0,.5);
+}
+.nl-lit { position: absolute; left: -24px; bottom: 118px; width: 240px; height: 150px; background: var(--nl-lit) no-repeat center bottom / contain; }
+.nl-sapin { position: absolute; right: -14px; bottom: 120px; width: 190px; height: 330px; }
+.nl-sapin i { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background-repeat: no-repeat; background-size: 100% 100%; }
+.nl-sp-base { background-image: var(--nl-sapin-base); }
+.nl-sp-r { background-image: var(--nl-sapin-r); animation: nlClignA 2.6s ease-in-out infinite; }
+.nl-sp-o { background-image: var(--nl-sapin-o); animation: nlClignB 3.1s ease-in-out infinite; }
+.nl-sp-v { background-image: var(--nl-sapin-v); animation: nlClignC 2.2s ease-in-out infinite; }
+.nl-lampe-ch {
+  position: absolute; left: -90px; top: 34%; width: 340px; height: 340px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,190,100,.3), rgba(255,150,60,.1) 45%, rgba(255,130,40,0) 70%);
+  animation: nlLueur 4.6s ease-in-out infinite;
+}
+.nl-lampe-sp {
+  position: absolute; right: -100px; bottom: 90px; width: 380px; height: 380px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,200,120,.22), rgba(255,160,70,.08) 45%, rgba(255,140,50,0) 70%);
+  animation: nlLueur 3.7s ease-in-out infinite;
+}
 
-/* ciel : immobile */
+/* --- Dans la fenêtre : la nuit et le village en strates --- */
+.nl-vitre-scene {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 0; overflow: hidden;
+  background: linear-gradient(180deg, #040A1C 0%, #0A1B45 38%, #143262 66%, #2A5A86 100%);
+}
+/* givre sur la vitre + ombre douce pour garder le texte lisible */
+.nl-vitre-scene::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 5; pointer-events: none;
+  background-image: var(--nl-vitre), linear-gradient(180deg, rgba(4,10,28,.35), rgba(4,10,28,.08) 30%, rgba(4,10,28,.3));
+  background-size: 140px 140px, 100% 100%; background-repeat: repeat, no-repeat;
+}
+/* lueur chaude de la pièce, en bas de la vitre */
+.nl-vitre-scene::after {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 5; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 112%, rgba(255,184,84,.3), rgba(255,150,50,0) 62%);
+}
 .nl-ciel { position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
 .nl-etoiles { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: var(--nl-etoiles) repeat 0 0 / 240px 240px; }
 .nl-etoiles-b { background-size: 170px 170px; background-position: 60px 40px; opacity: .6; animation: nlLueur 5s ease-in-out infinite; }
-
 .nl-aurore {
   position: absolute; top: 0; left: 0; right: 0; height: 58%;
   background:
@@ -586,9 +642,9 @@
   from { opacity: .5; transform: translate3d(-3%,0,0) scaleX(1); }
   to   { opacity: 1;  transform: translate3d(3%,2%,0) scaleX(1.1); }
 }
-.nl-lune { position: absolute; top: 11%; right: 12%; width: 176px; height: 176px; background: var(--nl-lune) no-repeat center / contain; animation: nlLueur 7s ease-in-out infinite; }
+.nl-vitre-scene .nl-lune { position: absolute; top: 7%; right: 9%; width: 104px; height: 104px; background: var(--nl-lune) no-repeat center / contain; animation: nlLueur 7s ease-in-out infinite; }
 .nl-filante {
-  position: absolute; width: 110px; height: 2px; border-radius: 2px; opacity: 0;
+  position: absolute; width: 90px; height: 2px; border-radius: 2px; opacity: 0;
   background: linear-gradient(90deg, rgba(255,255,255,0), #FFFFFF);
   box-shadow: 0 0 6px rgba(200,225,255,.9);
   animation: nlFilante 11s linear infinite;
@@ -598,57 +654,55 @@
 @keyframes nlFilante {
   0%, 90% { opacity: 0; transform: translate3d(0,0,0) rotate(24deg); }
   91%     { opacity: 1; }
-  100%    { opacity: 0; transform: translate3d(240px,108px,0) rotate(24deg); }
+  100%    { opacity: 0; transform: translate3d(180px,80px,0) rotate(24deg); }
 }
-.nl-trn-ciel { position: absolute; top: 19%; left: 0; width: 170px; height: 56px; opacity: .85; animation: nlVolCiel 70s linear infinite; }
+.nl-trn-ciel { position: absolute; top: 17%; left: 0; width: 170px; height: 56px; opacity: .85; animation: nlVolCiel 70s linear infinite; }
 @keyframes nlVolCiel {
-  0%   { transform: translate3d(-300px,0,0) scale(.55); }
-  24%  { transform: translate3d(112vw,-34px,0) scale(.55); }
-  100% { transform: translate3d(112vw,-34px,0) scale(.55); }
+  0%   { transform: translate3d(-260px,0,0) scale(.5); }
+  24%  { transform: translate3d(440px,-30px,0) scale(.5); }
+  100% { transform: translate3d(440px,-30px,0) scale(.5); }
 }
 
-/* strates : plus elles sont proches, plus elles bougent (voir majStrates dans le JS) */
-.nl-strate { position: absolute; left: 0; right: -300px; bottom: -170px; will-change: transform; -webkit-transition: -webkit-transform .5s cubic-bezier(.22,1,.36,1); transition: transform .5s cubic-bezier(.22,1,.36,1); }
+/* strates du village : déplacées par majStrates() (plus elles sont proches, plus elles bougent) */
+.nl-strate { position: absolute; left: -160px; right: -160px; bottom: -170px; will-change: transform; }
 .nl-sa { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background-repeat: repeat-x; background-position: left top; }
 .nl-sa-fen { animation: nlLueur 3.6s ease-in-out infinite; }
 .nl-sa-l0 { animation: nlClignA 2.6s ease-in-out infinite; }
 .nl-sa-l1 { animation: nlClignB 3.1s ease-in-out infinite; }
 .nl-sa-l2 { animation: nlClignC 2.2s ease-in-out infinite; }
-.nl-bonhomme { position: absolute; left: 6%; bottom: 206px; width: 140px; height: 190px; background: var(--nl-bonhomme) no-repeat center bottom / contain; }
+.nl-bonhomme { position: absolute; left: 184px; bottom: 206px; width: 100px; height: 136px; background: var(--nl-bonhomme) no-repeat center bottom / contain; }
+
+/* les carreaux : devant le paysage, derrière le contenu */
+.nl-croisillons {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 6; pointer-events: none;
+  background-image:
+    linear-gradient(90deg, #2A170A, #7A4E28 30%, #A06A38 50%, #6B4527 70%, #2A170A),
+    linear-gradient(180deg, #A06A38, #7A4E28 40%, #2A170A),
+    linear-gradient(180deg, #A06A38, #7A4E28 40%, #2A170A),
+    linear-gradient(180deg, #A06A38, #7A4E28 40%, #2A170A);
+  background-size: 9px 100%, 100% 9px, 100% 9px, 100% 9px;
+  background-position: 50% 93px, 0 84px, 0 38%, 0 70%;
+  background-repeat: no-repeat;
+}
 
 :root.nl-calme .nl-trn-ciel { opacity: 0; }
-:root.nl-calme .nl-strate { -webkit-transition: none; transition: none; }
 
 /* --- La carte « Ressenti du jour » = fenêtre à arche et carreaux --- */
 :root[data-theme="paindepice"] #page-etat .ressenti-carte {
   position: relative; overflow: hidden;
-  margin-top: 6px; padding: 46px 22px 20px;
-  border: solid transparent; border-width: 10px 10px 20px;      /* le bas plus épais = le rebord de la fenêtre */
-  border-radius: 50% 50% 12px 12px / 96px 96px 12px 12px;      /* demi-ovale continu : plus de zone plate */
+  margin-top: 6px; padding: 46px 22px 130px;   /* le bas libre laisse voir le village et le bonhomme de neige */
+  border: solid transparent; border-width: 10px 10px 20px;
+  border-radius: 50% 50% 12px 12px / 96px 96px 12px 12px;
   background-color: #0C1A33;
-  background-image:
-    linear-gradient(90deg, #2A170A, #7A4E28 30%, #A06A38 50%, #6B4527 70%, #2A170A),   /* montant central */
-    linear-gradient(180deg, #A06A38, #7A4E28 40%, #2A170A),                            /* traverse de l'arche */
-    linear-gradient(180deg, #A06A38, #7A4E28 40%, #2A170A),                            /* traverse 1 */
-    linear-gradient(180deg, #A06A38, #7A4E28 40%, #2A170A),                            /* traverse 2 */
-    var(--nl-lune),
-    var(--nl-fenetres),
-    var(--nl-village),
-    var(--nl-vitre),
-    var(--nl-etoiles),
-    linear-gradient(180deg, #071536 0%, #0F2A5C 40%, #173A70 75%, #1E4C78 100%),
-    linear-gradient(rgba(0,0,0,.28), rgba(0,0,0,.28)),
-    var(--nl-planches);
-  background-size: 9px 100%, 100% 9px, 100% 9px, 100% 9px, 76px 76px, 300px 106px, 300px 106px, 140px 140px, 240px 240px, 100% 100%, 100% 100%, 240px 240px;
-  background-position: 50% 93px, 0 84px, 0 38%, 0 70%, 50% -16px, 0 100%, 0 100%, 0 0, 0 0, 0 0, 0 0, 0 0;
-  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat-x, repeat-x, repeat, repeat, no-repeat, no-repeat, repeat;
-  background-origin: padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, border-box, border-box;
-  background-clip: padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, border-box, border-box;
+  background-image: linear-gradient(rgba(0,0,0,.28), rgba(0,0,0,.28)), var(--nl-planches);
+  background-size: 100% 100%, 240px 240px;
+  background-repeat: no-repeat, repeat;
+  background-origin: border-box; background-clip: border-box;
   box-shadow: inset 0 0 0 2px rgba(255,214,120,.5), inset 0 0 30px rgba(0,0,0,.55), 0 0 0 2px #2A170A, 0 0 0 3px rgba(232,196,88,.55), 0 12px 24px rgba(0,0,0,.6);
 }
 /* rideaux : de haut en bas, avec une embrasse dorée */
 :root[data-theme="paindepice"] #page-etat .ressenti-carte::before {
-  content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none;
+  content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 1; pointer-events: none;
   background-image:
     linear-gradient(#F7DE8A, #B8861E), linear-gradient(#F7DE8A, #B8861E),
     repeating-linear-gradient(90deg, #4A0A16 0, #9C1C30 4px, #4A0A16 8px),
@@ -657,7 +711,7 @@
   background-position: left 62%, right 62%, left top, right top;
   background-repeat: no-repeat;
 }
-:root[data-theme="paindepice"] #page-etat .ressenti-carte > *:not(.nl-reflet) { position: relative; z-index: 1; }
+:root[data-theme="paindepice"] #page-etat .ressenti-carte > *:not(.nl-reflet):not(.nl-vitre-scene) { position: relative; z-index: 1; }
 
 /* titre */
 :root[data-theme="paindepice"] #page-etat .ressenti-carte .carte-titre {
