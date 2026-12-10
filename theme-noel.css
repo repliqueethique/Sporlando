@@ -658,9 +658,9 @@
 .nl-strate::after { content: ''; position: absolute; top: 100%; left: 0; right: 0; height: 1400px; background: var(--ext, #213565); }
 /* positions : de haut en bas, chaque plan est plus bas que le précédent */
 .nl-st-mont { top: 28px;  --ext: #26376F; }
-.nl-st-col  { top: 83px;  --ext: #2F4885; }
-.nl-st-vl   { top: 126px; --ext: #2A4078; }
-.nl-st-vp   { top: 132px; --ext: #213565; }
+.nl-st-col  { top: 123px;  --ext: #2F4885; }
+.nl-st-vl   { top: 156px; --ext: #2A4078; }
+.nl-st-vp   { top: 182px; --ext: #213565; }
 .nl-st-av   { bottom: -100px; --ext: #B9CDEE; }
 .nl-bonhomme { position: absolute; left: 184px; bottom: 206px; width: 90px; height: 122px; background: var(--nl-bonhomme) no-repeat center bottom / contain; }.nl-sa { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background-repeat: repeat-x; background-position: left top; }
 .nl-sa-fen { animation: nlLueur 3.6s ease-in-out infinite; }

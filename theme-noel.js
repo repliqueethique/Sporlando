@@ -1208,7 +1208,7 @@ function majStrates() {
   var sy = Math.max(0, Math.min(600, window.pageYOffset || 0));
   for (i = 0; i < st.length; i++) {
     prof = parseFloat(st[i].getAttribute('data-prof')) || 0;
-    transformer(st[i], 0, sy * 0.3 * (1 - prof));
+    transformer(st[i], 0, sy * 0.10 * (1 - prof));
   }
   if (ciel) { transformer(ciel, 0, sy * 0.3); }
 }
