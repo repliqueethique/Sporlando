@@ -1200,20 +1200,17 @@ function decalerTextures() {
   majStrates();
 }
 
-/* parallaxe dans la fenêtre : selon la position de la carte à l'écran, chaque strate dérive plus ou moins (les proches bougent plus) */
+/* parallaxe verticale dans la fenêtre : au défilement vers le bas, les plans lointains descendent dans la vitre, les proches suivent la carte */
 function majStrates() {
   var carte = document.querySelector('#page-etat .ressenti-carte');
   if (!carte || !estNoel()) { return; }
-  var st = carte.querySelectorAll('.nl-strate');
-  if (st.length === 0) { return; }
-  var r = carte.getBoundingClientRect();
-  if (!r.height) { return; }
-  var p = ((r.top + r.height / 2) - window.innerHeight / 2) / window.innerHeight, i, prof;
-  p = Math.max(-1.2, Math.min(1.2, p));
+  var st = carte.querySelectorAll('.nl-strate'), ciel = carte.querySelector('.nl-ciel'), i, prof;
+  var sy = Math.max(0, Math.min(600, window.pageYOffset || 0));
   for (i = 0; i < st.length; i++) {
     prof = parseFloat(st[i].getAttribute('data-prof')) || 0;
-    transformer(st[i], p * 90 * prof, p * 36 * prof);
+    transformer(st[i], 0, sy * 0.3 * (1 - prof));
   }
+  if (ciel) { transformer(ciel, 0, sy * 0.3); }
 }
 
 function majScene() {

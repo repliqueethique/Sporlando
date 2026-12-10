@@ -628,11 +628,11 @@
   content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 5; pointer-events: none;
   background: radial-gradient(ellipse at 50% 112%, rgba(255,184,84,.3), rgba(255,150,50,0) 62%);
 }
-.nl-ciel { position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
+.nl-ciel { position: absolute; top: -200px; left: 0; right: 0; bottom: 0; }   /* plus haut que la vitre : il descend sans révéler de vide */
 .nl-etoiles { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: var(--nl-etoiles) repeat 0 0 / 240px 240px; }
 .nl-etoiles-b { background-size: 170px 170px; background-position: 60px 40px; opacity: .6; animation: nlLueur 5s ease-in-out infinite; }
 .nl-aurore {
-  position: absolute; top: 0; left: 0; right: 0; height: 58%;
+  position: absolute; top: 200px; left: 0; right: 0; height: 340px;
   background:
     radial-gradient(ellipse 55% 38% at 28% 34%, rgba(80,255,170,.24), rgba(80,255,170,0) 72%),
     radial-gradient(ellipse 48% 30% at 74% 22%, rgba(150,120,255,.22), rgba(150,120,255,0) 72%);
@@ -642,35 +642,31 @@
   from { opacity: .5; transform: translate3d(-3%,0,0) scaleX(1); }
   to   { opacity: 1;  transform: translate3d(3%,2%,0) scaleX(1.1); }
 }
-.nl-vitre-scene .nl-lune { position: absolute; top: 7%; right: 9%; width: 104px; height: 104px; background: var(--nl-lune) no-repeat center / contain; animation: nlLueur 7s ease-in-out infinite; }
-.nl-filante {
+.nl-vitre-scene .nl-lune { position: absolute; top: 284px; left: 8%; width: 96px; height: 96px; background: var(--nl-lune) no-repeat center / contain; animation: nlLueur 7s ease-in-out infinite; }.nl-filante {
   position: absolute; width: 90px; height: 2px; border-radius: 2px; opacity: 0;
   background: linear-gradient(90deg, rgba(255,255,255,0), #FFFFFF);
   box-shadow: 0 0 6px rgba(200,225,255,.9);
   animation: nlFilante 11s linear infinite;
 }
-.nl-fl1 { top: 14%; left: 16%; }
-.nl-fl2 { top: 26%; left: 52%; animation-duration: 15s; animation-delay: -7s; }
-@keyframes nlFilante {
-  0%, 90% { opacity: 0; transform: translate3d(0,0,0) rotate(24deg); }
-  91%     { opacity: 1; }
-  100%    { opacity: 0; transform: translate3d(180px,80px,0) rotate(24deg); }
-}
-.nl-trn-ciel { position: absolute; top: 17%; left: 0; width: 170px; height: 56px; opacity: .85; animation: nlVolCiel 70s linear infinite; }
-@keyframes nlVolCiel {
-  0%   { transform: translate3d(-260px,0,0) scale(.5); }
-  24%  { transform: translate3d(440px,-30px,0) scale(.5); }
-  100% { transform: translate3d(440px,-30px,0) scale(.5); }
-}
+.nl-fl1 { top: 250px; left: 16%; }
+.nl-fl2 { top: 310px; left: 52%; animation-duration: 15s; animation-delay: -7s; }
+.nl-trn-ciel { position: absolute; top: 262px; left: 0; width: 170px; height: 56px; opacity: .85; animation: nlVolCiel 70s linear infinite; }
 
 /* strates du village : déplacées par majStrates() (plus elles sont proches, plus elles bougent) */
-.nl-strate { position: absolute; left: -160px; right: -160px; bottom: -170px; will-change: transform; }
-.nl-sa { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background-repeat: repeat-x; background-position: left top; }
+.nl-strate { position: absolute; left: -160px; right: -160px; will-change: transform; }
+/* chaque plan se prolonge vers le bas dans sa propre couleur : jamais de vide, même quand il descend */
+.nl-strate::after { content: ''; position: absolute; top: 100%; left: 0; right: 0; height: 1400px; background: var(--ext, #213565); }
+/* positions : de haut en bas, chaque plan est plus bas que le précédent */
+.nl-st-mont { top: 28px;  --ext: #26376F; }
+.nl-st-col  { top: 83px;  --ext: #2F4885; }
+.nl-st-vl   { top: 126px; --ext: #2A4078; }
+.nl-st-vp   { top: 132px; --ext: #213565; }
+.nl-st-av   { bottom: -100px; --ext: #B9CDEE; }
+.nl-bonhomme { position: absolute; left: 184px; bottom: 206px; width: 90px; height: 122px; background: var(--nl-bonhomme) no-repeat center bottom / contain; }.nl-sa { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background-repeat: repeat-x; background-position: left top; }
 .nl-sa-fen { animation: nlLueur 3.6s ease-in-out infinite; }
 .nl-sa-l0 { animation: nlClignA 2.6s ease-in-out infinite; }
 .nl-sa-l1 { animation: nlClignB 3.1s ease-in-out infinite; }
 .nl-sa-l2 { animation: nlClignC 2.2s ease-in-out infinite; }
-.nl-bonhomme { position: absolute; left: 184px; bottom: 206px; width: 100px; height: 136px; background: var(--nl-bonhomme) no-repeat center bottom / contain; }
 
 /* les carreaux : devant le paysage, derrière le contenu */
 .nl-croisillons {
@@ -681,7 +677,7 @@
     linear-gradient(180deg, #A06A38, #7A4E28 40%, #2A170A),
     linear-gradient(180deg, #A06A38, #7A4E28 40%, #2A170A);
   background-size: 9px 100%, 100% 9px, 100% 9px, 100% 9px;
-  background-position: 50% 93px, 0 84px, 0 38%, 0 70%;
+  background-position: 50% 93px, 0 84px, 0 316px, 0 calc(100% - 250px);
   background-repeat: no-repeat;
 }
 
@@ -690,7 +686,7 @@
 /* --- La carte « Ressenti du jour » = fenêtre à arche et carreaux --- */
 :root[data-theme="paindepice"] #page-etat .ressenti-carte {
   position: relative; overflow: hidden;
-  margin-top: 6px; padding: 46px 22px 130px;   /* le bas libre laisse voir le village et le bonhomme de neige */
+  margin-top: 6px; padding: 46px 22px 240px;   /* haut = panorama dégagé, bas = zone du bonhomme de neige */
   border: solid transparent; border-width: 10px 10px 20px;
   border-radius: 50% 50% 12px 12px / 96px 96px 12px 12px;
   background-color: #0C1A33;
@@ -715,7 +711,7 @@
 
 /* titre */
 :root[data-theme="paindepice"] #page-etat .ressenti-carte .carte-titre {
-  text-align: center; margin-bottom: 30px;
+  text-align: center; margin-bottom: 240px;
   font-family: var(--police-titre); font-size: 26px; font-weight: 700; letter-spacing: .03em;
   color: #F7DE8A; text-shadow: 0 2px 0 #5A0A14, 0 0 12px rgba(255,214,110,.7);
 }
@@ -773,7 +769,7 @@
 /* --- Humeur / fatigue / stress : verre fumé, boules de Noël --- */
 :root[data-theme="paindepice"] #page-etat .ressenti-carte .ressenti-ligne:not(.booleens-ligne) {
   border: 1px solid rgba(232,196,88,.35); border-radius: 16px;
-  background-color: rgba(6,14,32,.72);
+  background-color: rgba(6,14,32,.5);
   background-image: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,0) 40%);
   box-shadow: inset 0 0 14px rgba(0,0,0,.4);
 }
