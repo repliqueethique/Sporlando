@@ -888,15 +888,16 @@ function strate(cls, prof, W, H, couches, extra) {
 }
 
 function htmlVitre() {
-  return '<div class="nl-ciel"><i class="nl-etoiles"></i><i class="nl-etoiles nl-etoiles-b"></i><div class="nl-aurore"></div><div class="nl-lune"></div>' +
+  return '<div class="nl-paysage">' +
+         '<div class="nl-ciel"><i class="nl-etoiles"></i><i class="nl-etoiles nl-etoiles-b"></i><div class="nl-aurore"></div><div class="nl-lune"></div>' +
          '<i class="nl-filante nl-fl1"></i><i class="nl-filante nl-fl2"></i>' +
          '<div class="nl-trn-ciel"><div class="nl-traineau-bob">' + svgTraineau() + '</div></div></div>' +
-    strate('mont', .06, 720, 260, [['', 's-mont']]) +
-    strate('col', .2, 600, 210, [['', 's-col']]) +
-    strate('vl', .38, 600, 200, [['', 's-vl'], ['nl-sa-fen', 's-vl-f']]) +
-    strate('vp', .66, 640, 250, [['', 's-vp'], ['nl-sa-fen', 's-vp-f'], ['nl-sa-l0', 's-vp-0'], ['nl-sa-l1', 's-vp-1'], ['nl-sa-l2', 's-vp-2']]) +
+    strate('mont', 0, 720, 260, [['', 's-mont']]) +
+    strate('col', .18, 600, 210, [['', 's-col']]) +
+    strate('vl', .4, 600, 200, [['', 's-vl'], ['nl-sa-fen', 's-vl-f']]) +
+    strate('vp', .7, 640, 250, [['', 's-vp'], ['nl-sa-fen', 's-vp-f'], ['nl-sa-l0', 's-vp-0'], ['nl-sa-l1', 's-vp-1'], ['nl-sa-l2', 's-vp-2']]) +
     strate('av', 1, 700, 120, [['', 's-av']], '<i class="nl-bonhomme"></i>') +
-    '<i class="nl-croisillons"></i>';
+    '</div><i class="nl-croisillons"></i>';
 }
 
 /* le paysage est glissé dans la carte « Ressenti du jour », derrière le contenu */
@@ -1200,17 +1201,14 @@ function decalerTextures() {
   majStrates();
 }
 
-/* parallaxe verticale légère dans la fenêtre : le ciel et l'horizon ne bougent pas, plus un plan est proche, plus il se décale */
+/* parallaxe verticale légère : le ciel et les montagnes restent fixes ; plus un plan est proche, plus il monte quand on descend dans la page */
 function majStrates() {
   var carte = document.querySelector('#page-etat .ressenti-carte');
   if (!carte || !estNoel()) { return; }
-  var st = carte.querySelectorAll('.nl-strate'), i, prof, r = carte.getBoundingClientRect();
-  if (!r.height || st.length === 0) { return; }
-  var p = ((r.top + r.height / 2) - window.innerHeight / 2) / window.innerHeight;
-  p = Math.max(-1, Math.min(1, p));
+  var st = carte.querySelectorAll('.nl-strate'), i, prof, sy = Math.max(0, Math.min(500, window.pageYOffset || 0));
   for (i = 0; i < st.length; i++) {
     prof = parseFloat(st[i].getAttribute('data-prof')) || 0;
-    transformer(st[i], 0, p * 90 * prof);
+    transformer(st[i], 0, -sy * 0.12 * prof);
   }
 }
 
