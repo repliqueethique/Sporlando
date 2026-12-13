@@ -1635,10 +1635,43 @@ function suggestionFatigue() {
   return null;
 }
 
+/* Douleurs tendineuses : une note >= 4, ou des douleurs sur au moins 2 séances en 3 semaines */
+function detecterDouleursTendons() {
+  var suggestions = [];
+  var limite = formaterDateISO(new Date(Date.now() - 21 * 86400000));
+  var entrees = etat.agenda.filter(function (a) { return a.statut === 'termine' && a.resultat && a.date >= limite; });
+  entrees.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+  var parExo = {}, i, j;
+  for (i = 0; i < entrees.length; i++) {
+    var lignes = entrees[i].resultat.exercices;
+    for (j = 0; j < lignes.length; j++) {
+      var l = lignes[j];
+      if (!(l.douleur > 0)) { continue; }
+      if (!parExo[l.exerciceId]) { parExo[l.exerciceId] = { nb: 0, max: 0, zone: '' }; }
+      var p = parExo[l.exerciceId];
+      p.nb++;
+      if (l.douleur > p.max) { p.max = l.douleur; }
+      if (!p.zone && l.zoneDouleur) { p.zone = l.zoneDouleur; }
+    }
+  }
+  for (var id in parExo) {
+    if (!parExo.hasOwnProperty(id)) { continue; }
+    var d = parExo[id];
+    if (d.max < DOULEUR_SEUIL && d.nb < 2) { continue; }
+    var ex = trouverParId(etat.exercices, id);
+    suggestions.push({
+      titre: 'Douleur tendineuse' + (d.zone ? ' (' + d.zone.toLowerCase() + ')' : '') + ' sur ' + (ex ? ex.nom : 'un exercice'),
+      explication: 'Signalée sur ' + d.nb + ' séance(s) ces 3 dernières semaines, jusqu\'à ' + d.max + '/10. Baisse la charge de 10 à 20 %, ralentis le tempo, ou remplace temporairement l\'exercice. Si ça dure plus d\'une semaine ou que la douleur dépasse 6/10, consulte un kiné du sport.'
+    });
+  }
+  return suggestions;
+}
+
 function genererSuggestions() {
   var suggestions = [];
   var sugFatigue = suggestionFatigue();
   if (sugFatigue) { suggestions.push(sugFatigue); }
+  suggestions = suggestions.concat(detecterDouleursTendons());
   suggestions = suggestions.concat(detecterPlateaux());
   return suggestions;
 }

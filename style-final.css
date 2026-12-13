@@ -1111,3 +1111,15 @@
 }
 .eau-boutons .eau-gros { -webkit-box-flex: 2; -webkit-flex: 2 1 0; flex: 2 1 0; font-size: 17px; }
 .eau-boutons .eau-petit { -webkit-box-flex: 1; -webkit-flex: 1 1 0; flex: 1 1 0; }
+
+/* ===== Douleur tendineuse ===== */
+.douleur-zone { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center; padding-top: 10px; }
+.douleur-chips { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; min-width: 0; }
+.douleur-chips .chip-rapide { margin: 0 4px 4px 0; padding: 7px 12px; }
+.douleur-zones { padding-top: 6px; }
+.chip-douleur-forte.chip-actif { background: var(--couleur-alerte); color: #0B1114; }
+.douleur-alerte {
+  margin: 0 0 10px 0; padding: 9px 12px;
+  border: 1px solid var(--couleur-alerte); border-radius: 14px;
+  font-size: 12.5px; line-height: 1.4; color: var(--couleur-alerte);
+}

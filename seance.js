@@ -811,6 +811,7 @@ function htmlInfosExercice(exRef) {
    +2,5 kg si la dernière séance avait un RER d'au moins 2 (marge confortable) */
 function chargeSuggeree(exerciceId, reps) {
   if (!(reps > 0) || reps > REPS_MAX_1RM) { return null; }
+  if (douleurRecente(exerciceId) >= DOULEUR_SEUIL) { return null; }
   var reprise = dateRepriseAnalyse();
   var points = points1RMParSeance(exerciceId, reprise);
   if (points.length < 2) { return null; }
@@ -990,6 +991,7 @@ function rendreExercicesActifs() {
           html += '<button class="bouton-note' + (serie.note ? ' bouton-note-remplie' : '') + '" data-action="basculer-note-serie"' + attrs + '>&#9998;</button>';
           html += '<button class="serie-suppr" data-action="supprimer-serie"' + attrs + '>&times;</button>';
           html += '</span></div>';
+          if (!estEchauffement) { html += htmlAlerteDouleur(ligneEx.exerciceId); }
           if (!estEchauffement) {
             html += ((ligneEx.structure === 'fourchette' && ligneEx.repsMax > ligneEx.repsMin) || ligneEx.structure === 'echec')
               ? htmlSuggestionFourchette(ligneEx, serie, e, s)
@@ -1026,6 +1028,7 @@ function rendreExercicesActifs() {
         html += '<button class="rer-bouton rer-niveau-' + r + (rerActif ? ' rer-bouton-actif' : '') + '" data-action="choisir-rer" data-ex="' + e + '" data-valeur="' + r + '">' + (r === 5 ? '5+' : r) + '</button>';
       }
       html += '</div></div>';
+      html += htmlDouleurTendon(ligneEx, e);
       html += '<div class="ligne-actions-exercice">';
       html += '<button class="btn btn-contour btn-action-serie" data-action="ajouter-serie" data-ex="' + e + '">+ Série</button>';
       html += '<button class="btn-action-echauffement" data-action="ajouter-serie-echauffement" data-ex="' + e + '" title="Ajouter une série d\'échauffement"><span class="icone-echauffement" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 2c.9 2.1 2.2 3.6 3.6 5.1 1.8 1.9 3.4 3.9 3.4 6.9 0 4.4-3.1 8-7 8s-7-3.6-7-8c0-2.1.7-3.7 1.6-5.1.3 1.5 1.1 2.4 2.1 2.4 1 0 1.3-.8 1-1.9-.5-1.8-.4-4 .6-5.9C10.9 2.9 11.4 2.4 12 2z"/></svg></span></button>';
@@ -1054,6 +1057,61 @@ function rendreExercicesActifs() {
   for (var r = 0; r < lignesRer.length; r++) { configurerGlisseRer(lignesRer[r]); }
   var barresRer = document.querySelectorAll('#seance-liste-exercices .rer-choix');
   for (var br = 0; br < barresRer.length; br++) { configurerGlisseRerBarre(barresRer[br]); }
+}
+
+/* ===== Douleur tendineuse ===== */
+var ZONES_TENDONS = ['Épaule', 'Coude', 'Poignet', 'Genou', 'Achille', 'Autre'];
+var DOULEUR_SEUIL = 4;   /* à partir de cette note, on arrête de proposer des hausses de charge */
+
+function htmlDouleurTendon(ligneEx, e) {
+  var d = ligneEx.douleur;
+  var h = '<div class="douleur-zone"><span class="rer-titre">Douleur</span><div class="douleur-chips">';
+  for (var v = 0; v <= 10; v += 2) {
+    h += '<button type="button" class="chip-rapide' + (v >= DOULEUR_SEUIL ? ' chip-douleur-forte' : '') + (d === v ? ' chip-actif' : '') + '" data-action="choisir-douleur" data-ex="' + e + '" data-valeur="' + v + '">' + v + '</button>';
+  }
+  h += '</div></div>';
+  if (d > 0) {
+    h += '<div class="douleur-chips douleur-zones">';
+    for (var z = 0; z < ZONES_TENDONS.length; z++) {
+      h += '<button type="button" class="chip-rapide' + (ligneEx.zoneDouleur === ZONES_TENDONS[z] ? ' chip-actif' : '') + '" data-action="choisir-zone-douleur" data-ex="' + e + '" data-zone="' + echapperHtml(ZONES_TENDONS[z]) + '">' + echapperHtml(ZONES_TENDONS[z]) + '</button>';
+    }
+    h += '</div>';
+  }
+  return h;
+}
+
+function choisirDouleur(exIndex, valeur) {
+  var l = etat.seanceActive.exercices[exIndex];
+  l.douleur = (l.douleur === valeur) ? null : valeur;
+  if (!(l.douleur > 0)) { l.zoneDouleur = ''; }
+  sauvegarderEtat();
+  rendreExercicesActifs();
+}
+
+function choisirZoneDouleur(exIndex, zone) {
+  var l = etat.seanceActive.exercices[exIndex];
+  l.zoneDouleur = (l.zoneDouleur === zone) ? '' : zone;
+  sauvegarderEtat();
+  rendreExercicesActifs();
+}
+
+/* Douleur la plus forte : séance en cours + dernière séance où l'exercice apparaît */
+function douleurRecente(exerciceId) {
+  var max = 0, i;
+  if (etat.seanceActive) {
+    for (i = 0; i < etat.seanceActive.exercices.length; i++) {
+      var l = etat.seanceActive.exercices[i];
+      if (l.exerciceId === exerciceId && l.douleur > max) { max = l.douleur; }
+    }
+  }
+  var derniere = derniereOccurrenceExercice(exerciceId);
+  if (derniere && derniere.ligneEx.douleur > max) { max = derniere.ligneEx.douleur; }
+  return max;
+}
+
+function htmlAlerteDouleur(exerciceId) {
+  if (douleurRecente(exerciceId) < DOULEUR_SEUIL) { return ''; }
+  return '<div class="douleur-alerte">Douleur tendineuse signalée : garde une charge confortable, pas de hausse proposée.</div>';
 }
 
 function mettreAJourChrono() {
@@ -2845,6 +2903,7 @@ function suggestionFourchette(ligneEx) {
 }
 
 function htmlSuggestionFourchette(ligneEx, serie, exIndex, serieIndex) {
+  if (douleurRecente(ligneEx.exerciceId) >= DOULEUR_SEUIL) { return ''; }
   if (etat.seanceActive && etat.seanceActive.decharge) { return ''; }
   var estEchec = (ligneEx.structure === 'echec');
   var sug = estEchec ? suggestionEchec(ligneEx) : suggestionFourchette(ligneEx);
