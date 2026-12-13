@@ -786,6 +786,7 @@ function rendreNutrition() {
   var zoneDate = document.getElementById('nutrition-libelle-jour');
   if (!zoneDate) { return; }
   zoneDate.innerHTML = formaterDateLisible(dateNutritionAffichee);
+  rendreEau();
 
   var totaux = calculerTotauxJour(dateNutritionAffichee);
   var objCal = etat.profil.objectifCalories || 0;
@@ -1433,3 +1434,57 @@ function ajoutRapideGalerie(el) {
     if (Date.now() < bloqueJusqua) { e.stopPropagation(); e.preventDefault(); }
   }, true);
 })();
+
+/* ============================================================
+   EAU : jauge quotidienne + ajout rapide
+   ============================================================ */
+
+function litresTexte(ml) {
+  return String(Math.round(ml / 10) / 100).replace('.', ',');
+}
+
+function eauDuJour(dateISO) {
+  return (etat.eauJournal && etat.eauJournal[dateISO]) || 0;
+}
+
+function rendreEau() {
+  var zone = document.getElementById('nutrition-zone-eau');
+  if (!zone) { return; }
+  var objectif = etat.profil.objectifEau || 2000;
+  var bu = eauDuJour(dateNutritionAffichee);
+  var html = '<div class="macro-ligne" style="margin-bottom:12px;">';
+  html += '<div class="ligne"><span>💧 Eau</span><span class="donnee-num">' + litresTexte(bu) + ' / ' + litresTexte(objectif) + ' L</span></div>';
+  html += '<div class="macro-barre-fond"><div class="macro-barre-remplie macro-barre-eau" style="width:' + barreProgressionMacro(bu, objectif) + '%;"></div></div></div>';
+  html += '<div class="eau-boutons">';
+  html += '<button class="btn btn-plein eau-gros" data-action="eau-ajouter" data-ml="250">+ 250 ml</button>';
+  html += '<button class="btn btn-contour eau-petit" data-action="eau-ajouter" data-ml="500">+ 500</button>';
+  html += '<button class="btn btn-contour eau-petit" data-action="eau-ajouter" data-ml="-250" aria-label="Retirer 250 ml">&minus;</button>';
+  html += '<button class="btn btn-contour eau-petit" data-action="eau-autre" aria-label="Autre quantité">&hellip;</button>';
+  html += '</div>';
+  zone.innerHTML = html;
+}
+
+function ajouterEau(ml) {
+  if (!etat.eauJournal) { etat.eauJournal = {}; }
+  var v = (etat.eauJournal[dateNutritionAffichee] || 0) + ml;
+  if (v < 0) { v = 0; }
+  etat.eauJournal[dateNutritionAffichee] = v;
+  sauvegarderEtat();
+  rendreEau();
+  if (ml > 0 && navigator.vibrate) { try { navigator.vibrate(10); } catch (e) {} }
+}
+
+function ouvrirEauAutre() {
+  var html = '<div class="modal-entete"><h2>Ajouter de l\'eau</h2><button class="bouton-fermer" data-action="fermer-modal">&times;</button></div>';
+  html += '<div class="champ champ-gros"><label>Quantité (ml)</label><input type="number" inputmode="numeric" step="10" min="0" id="champ-eau-ml" value="330"></div>';
+  html += '<button class="btn btn-plein btn-bloc" data-action="eau-autre-valider">Ajouter</button>';
+  ouvrirModal(html);
+}
+
+function validerEauAutre() {
+  var champ = document.getElementById('champ-eau-ml');
+  var ml = champ ? parseFloat(champ.value) : 0;
+  if (!(ml > 0)) { afficherToast('Saisis une quantité supérieure à zéro.'); return; }
+  fermerModal();
+  ajouterEau(ml);
+}

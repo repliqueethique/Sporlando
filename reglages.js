@@ -530,6 +530,7 @@ function construireReglagesProfil() {
   html += sectionReglages('Mon corps', corps);
 
   var obj = champReglage('Calories (kcal / jour)', 'champ-profil-calories', 'number', '1', p.objectifCalories || 2200);
+  obj += champReglage('Eau (ml / jour)', 'champ-profil-eau', 'number', '50', p.objectifEau || 2000);
   obj += '<div class="reglages-grille reglages-grille-3">';
   obj += champReglage('Protéines (g)', 'champ-profil-proteines', 'number', '1', p.objectifProteines || 150);
   obj += champReglage('Glucides (g)', 'champ-profil-glucides', 'number', '1', p.objectifGlucides || 250);
@@ -555,6 +556,7 @@ function enregistrerProfil() {
   etat.profil.objectifGlucides = parseFloat(document.getElementById('champ-profil-glucides').value) || 250;
   etat.profil.objectifLipides = parseFloat(document.getElementById('champ-profil-lipides').value) || 70;
   etat.profil.objectifCalories = parseFloat(document.getElementById('champ-profil-calories').value) || 2200;
+  etat.profil.objectifEau = parseFloat(document.getElementById('champ-profil-eau').value) || 2000;
   etat.poidsCorporelHistorique[formaterDateISO(new Date())] = etat.profil.poidsCorporel;
   sauvegarderEtat();
   afficherToast('Profil enregistré.');
