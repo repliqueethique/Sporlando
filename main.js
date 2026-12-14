@@ -262,6 +262,7 @@ ajouterEcouteurClicDelegue(document.body, function (cible) {
   if (action === 'choisir-rer') { choisirRer(parseInt(cible.getAttribute('data-ex'), 10), parseInt(cible.getAttribute('data-valeur'), 10)); return; }
   if (action === 'choisir-douleur') { choisirDouleur(parseInt(cible.getAttribute('data-ex'), 10), parseInt(cible.getAttribute('data-valeur'), 10)); return; }
   if (action === 'choisir-zone-douleur') { choisirZoneDouleur(parseInt(cible.getAttribute('data-ex'), 10), cible.getAttribute('data-zone')); return; }
+  if (action === 'ouvrir-champ') { ouvrirChamp(parseInt(cible.getAttribute('data-ex'), 10), cible.getAttribute('data-champ')); return; }
   if (action === 'ajouter-serie-echauffement') { ajouterSerieEchauffementLive(parseInt(cible.getAttribute('data-ex'), 10)); return; }
   if (action === 'ajouter-serie-degressive') { ajouterSerieDegressive(parseInt(cible.getAttribute('data-ex'), 10)); return; }
   if (action === 'supprimer-serie') { supprimerSerieLive(parseInt(cible.getAttribute('data-ex'), 10), parseInt(cible.getAttribute('data-serie'), 10)); return; }

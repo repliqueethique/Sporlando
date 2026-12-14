@@ -53,6 +53,7 @@ function demarrerSeanceDepuisModele(seanceModeleId, agendaEntryId) {
     }
     
     exercicesDeplies = {};
+    champsOuverts = {};
     etat.seanceActive = {
       seanceModeleId: seanceModeleId,
       agendaEntryId: agendaEntryId || null,
@@ -1015,29 +1016,19 @@ function rendreExercicesActifs() {
         html += '</div>';
         html += htmlNoteSerie(e, s, serie);
       }
-
-      /* RER + boutons d'ajout */
-      /* RER : sélecteur 0 → 5+ */
-      var rerDefini = (ligneEx.rer !== null && ligneEx.rer !== undefined && ligneEx.rer >= 0);
-      html += '<div class="rer-zone" data-ex="' + e + '">';
-      html += '<span class="rer-titre">RER</span>';
-      html += '<div class="rer-choix">';
-      html += '<span class="rer-indicateur ' + (rerDefini ? 'rer-pos-' + Math.min(5, ligneEx.rer) + ' rer-niv-' + Math.min(5, ligneEx.rer) : 'rer-aucun') + '"></span>';
-      for (var r = 0; r <= 5; r++) {
-        var rerActif = rerDefini && (r === 5 ? ligneEx.rer >= 5 : ligneEx.rer === r);
-        html += '<button class="rer-bouton rer-niveau-' + r + (rerActif ? ' rer-bouton-actif' : '') + '" data-action="choisir-rer" data-ex="' + e + '" data-valeur="' + r + '">' + (r === 5 ? '5+' : r) + '</button>';
-      }
-      html += '</div></div>';
-      html += htmlDouleurTendon(ligneEx, e);
+      html += htmlChampsSaisie(ligneEx, e);
       html += '<div class="ligne-actions-exercice">';
       html += '<button class="btn btn-contour btn-action-serie" data-action="ajouter-serie" data-ex="' + e + '">+ Série</button>';
       html += '<button class="btn-action-echauffement" data-action="ajouter-serie-echauffement" data-ex="' + e + '" title="Ajouter une série d\'échauffement"><span class="icone-echauffement" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 2c.9 2.1 2.2 3.6 3.6 5.1 1.8 1.9 3.4 3.9 3.4 6.9 0 4.4-3.1 8-7 8s-7-3.6-7-8c0-2.1.7-3.7 1.6-5.1.3 1.5 1.1 2.4 2.1 2.4 1 0 1.3-.8 1-1.9-.5-1.8-.4-4 .6-5.9C10.9 2.9 11.4 2.4 12 2z"/></svg></span></button>';
+      html += htmlBoutonsChamps(ligneEx, e);
       html += '<button class="btn-action-style" data-action="choisir-style-exercice" data-ex="' + e + '" title="Changer le style" aria-label="Changer le style de l\'exercice">' + SVG_STYLE + '</button>';
       html += '</div>';
       if (ligneEx.technique === 'drop_set') {
         html += '<button class="btn btn-contour btn-bloc" style="margin-top:6px;" data-action="ajouter-serie-degressive" data-ex="' + e + '">+ Série dégressive (~70%)</button>';
       }
       html += '</div>'; /* fin corps */
+    } else if (exerciceTermine) {
+      html += htmlCorpsSaisie(ligneEx, e);
     }
     html += '</div>'; /* fin carte */
     html += htmlFermetureGroupe(seance, e);
@@ -1051,6 +1042,7 @@ function rendreExercicesActifs() {
 
   document.getElementById('seance-liste-exercices').innerHTML = html;
   dernierAjoutSerie = null;
+  champAnime = null;
   mettreAJourProgressionSeance(seriesFaites, totalSeries);
 
   var lignesRer = document.querySelectorAll('#seance-liste-exercices .rer-ligne');
@@ -1086,6 +1078,7 @@ function choisirDouleur(exIndex, valeur) {
   if (!(l.douleur > 0)) { l.zoneDouleur = ''; }
   sauvegarderEtat();
   rendreExercicesActifs();
+  planifierFermetureChamp(exIndex, 'douleur');
 }
 
 function choisirZoneDouleur(exIndex, zone) {
@@ -1093,6 +1086,7 @@ function choisirZoneDouleur(exIndex, zone) {
   l.zoneDouleur = (l.zoneDouleur === zone) ? '' : zone;
   sauvegarderEtat();
   rendreExercicesActifs();
+  planifierFermetureChamp(exIndex, 'douleur');
 }
 
 /* Douleur la plus forte : séance en cours + dernière séance où l'exercice apparaît */
@@ -1112,6 +1106,113 @@ function douleurRecente(exerciceId) {
 function htmlAlerteDouleur(exerciceId) {
   if (douleurRecente(exerciceId) < DOULEUR_SEUIL) { return ''; }
   return '<div class="douleur-alerte">Douleur tendineuse signalée : garde une charge confortable, pas de hausse proposée.</div>';
+}
+
+/* ===== Champs RER / Douleur : masqués, ouverts par bouton ou en fin d'exercice ===== */
+var champsOuverts = {};      /* { indexExercice: { rer: true, douleur: true } } */
+var champAnime = null;       /* champ qui vient d'apparaître (animation d'ouverture) */
+var minuteursChamp = {};
+
+var SVG_RER = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17a8 8 0 0 1 16 0"/><path d="M12 17l4-5"/><path d="M7 17h.01M12 9v.01M17 17h.01"/></svg>';
+var SVG_DOULEUR = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>';
+
+function champRempli(ligneEx, champ) {
+  if (champ === 'rer') { return ligneEx.rer !== null && ligneEx.rer !== undefined; }
+  var d = ligneEx.douleur;
+  if (d === null || d === undefined) { return false; }
+  return d === 0 || !!ligneEx.zoneDouleur;
+}
+
+function exerciceEstTermine(ligneEx) {
+  return ligneEx.series.length > 0 && ligneEx.series.every(function (sr) { return sr.fait; });
+}
+
+function champVisible(ligneEx, e, champ) {
+  if (champsOuverts[e] && champsOuverts[e][champ]) { return true; }
+  return exerciceEstTermine(ligneEx) && !champRempli(ligneEx, champ);
+}
+
+function classeChampNeuf(e, champ) {
+  return (champAnime && champAnime.ex === e && (champAnime.champ === 'tous' || champAnime.champ === champ)) ? ' champ-saisie-neuf' : '';
+}
+
+function htmlChampRer(ligneEx, e) {
+  var rerDefini = (ligneEx.rer !== null && ligneEx.rer !== undefined && ligneEx.rer >= 0);
+  var h = '<div class="rer-zone" data-ex="' + e + '">';
+  h += '<span class="rer-titre">RER</span>';
+  h += '<div class="rer-choix">';
+  h += '<span class="rer-indicateur ' + (rerDefini ? 'rer-pos-' + Math.min(5, ligneEx.rer) + ' rer-niv-' + Math.min(5, ligneEx.rer) : 'rer-aucun') + '"></span>';
+  for (var r = 0; r <= 5; r++) {
+    var rerActif = rerDefini && (r === 5 ? ligneEx.rer >= 5 : ligneEx.rer === r);
+    h += '<button class="rer-bouton rer-niveau-' + r + (rerActif ? ' rer-bouton-actif' : '') + '" data-action="choisir-rer" data-ex="' + e + '" data-valeur="' + r + '">' + (r === 5 ? '5+' : r) + '</button>';
+  }
+  return h + '</div></div>';
+}
+
+/* Les champs actuellement visibles pour un exercice */
+function htmlChampsSaisie(ligneEx, e) {
+  var h = '';
+  if (champVisible(ligneEx, e, 'rer')) {
+    h += '<div class="champ-saisie' + classeChampNeuf(e, 'rer') + '" data-ex="' + e + '" data-champ="rer">' + htmlChampRer(ligneEx, e) + '</div>';
+  }
+  if (champVisible(ligneEx, e, 'douleur')) {
+    h += '<div class="champ-saisie' + classeChampNeuf(e, 'douleur') + '" data-ex="' + e + '" data-champ="douleur">' + htmlDouleurTendon(ligneEx, e) + '</div>';
+  }
+  return h;
+}
+
+/* Carte repliée : seulement les champs pas encore remplis */
+function htmlCorpsSaisie(ligneEx, e) {
+  var h = htmlChampsSaisie(ligneEx, e);
+  return h ? '<div class="sx-exo-corps">' + h + '</div>' : '';
+}
+
+/* Les deux boutons icône de la ligne d'actions */
+function htmlBoutonsChamps(ligneEx, e) {
+  var h = '';
+  var rerOk = champRempli(ligneEx, 'rer');
+  h += '<button class="btn-action-style btn-champ' + (rerOk ? ' btn-champ-rempli' : '') + '" data-action="ouvrir-champ" data-champ="rer" data-ex="' + e + '" title="RER" aria-label="RER">' + SVG_RER;
+  if (ligneEx.rer !== null && ligneEx.rer !== undefined) { h += '<i class="btn-champ-val donnee-num">' + (ligneEx.rer >= 5 ? '5+' : ligneEx.rer) + '</i>'; }
+  h += '</button>';
+  var d = ligneEx.douleur;
+  var defini = (d !== null && d !== undefined);
+  h += '<button class="btn-action-style btn-champ' + (champRempli(ligneEx, 'douleur') ? ' btn-champ-rempli' : '') + (d >= DOULEUR_SEUIL ? ' btn-champ-forte' : '') + '" data-action="ouvrir-champ" data-champ="douleur" data-ex="' + e + '" title="Douleur" aria-label="Douleur">' + SVG_DOULEUR;
+  if (defini) { h += '<i class="btn-champ-val donnee-num">' + d + '</i>'; }
+  h += '</button>';
+  return h;
+}
+
+function ouvrirChamp(exIndex, champ) {
+  var ligneEx = etat.seanceActive.exercices[exIndex];
+  if (!champsOuverts[exIndex]) { champsOuverts[exIndex] = {}; }
+  if (champsOuverts[exIndex][champ]) { fermerChampAnime(exIndex, champ); return; }
+  if (champVisible(ligneEx, exIndex, champ)) { return; }   /* déjà affiché d'office */
+  champsOuverts[exIndex][champ] = true;
+  champAnime = { ex: exIndex, champ: champ };
+  rendreExercicesActifs();
+}
+
+/* Referme le champ en douceur, puis redessine */
+function fermerChampAnime(exIndex, champ) {
+  var el = document.querySelector('.champ-saisie[data-ex="' + exIndex + '"][data-champ="' + champ + '"]');
+  var fin = function () {
+    if (champsOuverts[exIndex]) { champsOuverts[exIndex][champ] = false; }
+    if (etat.seanceActive) { rendreExercicesActifs(); }
+  };
+  if (!el) { fin(); return; }
+  el.classList.add('champ-saisie-ferme');
+  window.setTimeout(fin, 380);
+}
+
+/* Après une saisie : on attend 0,7 s (pour pouvoir rectifier), puis le champ se referme s'il est complet */
+function planifierFermetureChamp(exIndex, champ) {
+  var cle = exIndex + '_' + champ;
+  if (minuteursChamp[cle]) { window.clearTimeout(minuteursChamp[cle]); }
+  minuteursChamp[cle] = window.setTimeout(function () {
+    minuteursChamp[cle] = null;
+    var l = etat.seanceActive ? etat.seanceActive.exercices[exIndex] : null;
+    if (l && champRempli(l, champ)) { fermerChampAnime(exIndex, champ); }
+  }, 700);
 }
 
 function mettreAJourChrono() {
@@ -1146,8 +1247,9 @@ function appliquerRer(exIndex, valeur) {
   if (ligne.rer === valeur) { return; }
   ligne.rer = valeur;
   sauvegarderEtat();
+  planifierFermetureChamp(exIndex, 'rer');
   var zone = document.querySelector('.rer-zone[data-ex="' + exIndex + '"]');
-  if (!zone) { return; }
+  if (!zone) { rendreExercicesActifs(); return; }
   var defini = (valeur !== null && valeur !== undefined);
   var niveau = defini ? Math.min(5, valeur) : -1;
   var boutons = zone.querySelectorAll('.rer-bouton');
@@ -1279,6 +1381,7 @@ function basculerSerieFaite(exIndex, serieIndex) {
     if (serie.fait && (ligneEx.rer === null || ligneEx.rer === undefined)) { ligneEx.rer = 0; }
   }
   sauvegarderEtat();
+  if (serie.fait && ligneEx.series.every(function (sr) { return sr.fait; })) { champAnime = { ex: exIndex, champ: 'tous' }; }
   rendreExercicesActifs();
 
   /* Repos automatique : seulement quand on VALIDE une série de travail, pas un échauffement,

@@ -1123,3 +1123,28 @@
   border: 1px solid var(--couleur-alerte); border-radius: 14px;
   font-size: 12.5px; line-height: 1.4; color: var(--couleur-alerte);
 }
+
+/* ===== Champs RER / Douleur repliables ===== */
+.champ-saisie {
+  overflow: hidden;
+  max-height: 160px;
+  opacity: 1;
+  -webkit-transition: max-height 0.35s ease, opacity 0.3s ease;
+  transition: max-height 0.35s ease, opacity 0.3s ease;
+}
+.champ-saisie-ferme { max-height: 0; opacity: 0; }
+.champ-saisie-neuf { -webkit-animation: champOuvre 0.35s ease; animation: champOuvre 0.35s ease; }
+@-webkit-keyframes champOuvre { from { max-height: 0; opacity: 0; } to { max-height: 160px; opacity: 1; } }
+@keyframes champOuvre { from { max-height: 0; opacity: 0; } to { max-height: 160px; opacity: 1; } }
+
+.btn-champ { position: relative; }
+.btn-champ-val {
+  position: absolute; top: -6px; right: -6px;
+  min-width: 17px; height: 17px; padding: 0 4px;
+  border-radius: 9px;
+  background: var(--couleur-succes); color: #0B1114;
+  font-size: 10px; font-weight: 800; font-style: normal;
+  line-height: 17px; text-align: center;
+}
+.btn-champ-forte { border-color: var(--couleur-alerte); color: var(--couleur-alerte); }
+.btn-champ-forte .btn-champ-val { background: var(--couleur-alerte); }
