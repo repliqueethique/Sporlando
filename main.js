@@ -298,6 +298,10 @@ ajouterEcouteurClicDelegue(document.body, function (cible) {
   if (action === 'etirement-quitter') { quitterSeanceEtirement(); return; }
   if (action === 'etirement-toggle-pause') { togglePauseChronoEtirement(); return; }
   if (action === 'ouvrir-etirement') { ouvrirSeanceEtirement(); return; }
+  if (action === 'ouvrir-tendons') { ouvrirSeanceTendons(); return; }
+  if (action === 'tendons-passer') { passerEtapeTendonsSuivante(); return; }
+  if (action === 'tendons-quitter') { quitterSeanceTendons(); return; }
+  if (action === 'tendons-toggle-pause') { togglePauseChronoTendons(); return; }
   if (action === 'ouvrir-abdos') { ouvrirSeanceAbdos(); return; }
   if (action === 'abdos-passer') { passerEtapeAbdos(); return; }
   if (action === 'abdos-quitter') { quitterSeanceAbdos(); return; }

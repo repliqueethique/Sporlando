@@ -699,6 +699,7 @@ function rendreSeance() {
     if (chronoIntervalle) { window.clearInterval(chronoIntervalle); chronoIntervalle = null; }
     rendrePrevuAujourdHui();
     rendreDemarrageLibre();
+    rendreInfoTendons();
     return;
   }
 
