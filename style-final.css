@@ -1156,3 +1156,5 @@
   width: 2px; margin-left: -1px;
   background: var(--couleur-texte); opacity: 0.7;
 }
+
+.exo-alerte-tendon { color: var(--couleur-alerte); font-size: 13px; }

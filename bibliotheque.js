@@ -966,6 +966,7 @@ function rendreExercices() {
     return;
   }
   var html = '';
+  var alertesListe = tendonsEnAlerte();
   for (var g = 0; g < GROUPES_MUSCULAIRES.length; g++) {
     var nomGroupe = GROUPES_MUSCULAIRES[g];
     var exercicesDuGroupe = exercicesFiltres.filter(function (ex) { return ex.groupe === nomGroupe; });
@@ -982,7 +983,7 @@ function rendreExercices() {
       html += '<li class="carte" data-action="editer-exercice" data-id="' + ex.id + '">';
       html += '<div class="exo-carte-contenu">';
       html += '<div class="exo-carte-infos">';
-      html += '<div class="ligne"><strong>' + echapperHtml(ex.nom) + '</strong></div>';
+      html += '<div class="ligne"><strong>' + echapperHtml(ex.nom) + (alertesPourExercice(ex, alertesListe).length ? ' <span class="exo-alerte-tendon" title="Tendon sensible">&#9888;</span>' : '') + '</strong></div>';
       html += '<div class="texte-att donnee-num" style="margin-top:4px;">' + ex.poidsDefaut + ' kg · ' + ex.repsDefaut + ' reps · ' + ex.seriesDefaut + ' séries</div>';
       html += '</div>';
       html += htmlBadgesCarteExercice(ex);

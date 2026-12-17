@@ -647,6 +647,7 @@ function optionsGroupesMusculaires(valeurSelectionnee) {
 
 /* Construit des <optgroup> par groupe musculaire à partir d'une liste d'objets {id, nom, groupe} */
 function optionsExercicesGroupeesDepuisListe(liste, idSelectionne) {
+  var alertesOpt = tendonsEnAlerte();
   var html = '';
   for (var g = 0; g < GROUPES_MUSCULAIRES.length; g++) {
     var nomGroupe = GROUPES_MUSCULAIRES[g];
@@ -656,7 +657,7 @@ function optionsExercicesGroupeesDepuisListe(liste, idSelectionne) {
     html += '<optgroup label="' + echapperHtml(nomGroupe) + '">';
     for (var i = 0; i < sousListe.length; i++) {
       var selectionne = (idSelectionne && sousListe[i].id === idSelectionne) ? ' selected' : '';
-      html += '<option value="' + sousListe[i].id + '"' + selectionne + '>' + echapperHtml(sousListe[i].nom) + '</option>';
+      html += '<option value="' + sousListe[i].id + '"' + selectionne + '>' + (alertesPourExercice(sousListe[i], alertesOpt).length ? '\u26A0 ' : '') + echapperHtml(sousListe[i].nom) + '</option>';
     }
     html += '</optgroup>';
   }

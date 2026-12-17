@@ -66,6 +66,14 @@ function demarrerSeanceDepuisModele(seanceModeleId, agendaEntryId) {
       appliquerChargeDecharge(true);
     }
     sauvegarderEtat();
+    var alertesDebut = tendonsEnAlerte();
+    if (alertesDebut.length) {
+      var nbConcernes = 0;
+      for (var q = 0; q < exercicesActifs.length; q++) {
+        if (alertesPourExercice(trouverParId(etat.exercices, exercicesActifs[q].exerciceId), alertesDebut).length) { nbConcernes++; }
+      }
+      if (nbConcernes) { afficherToast(nbConcernes + ' exercice(s) sollicitent un tendon sensible (' + alertesDebut.join(', ').toLowerCase() + ').'); }
+    }
     allerVersPage('seance');
   });
 }
@@ -128,6 +136,7 @@ function ouvrirApercuSeance(seanceId, agendaId) {
   var s = trouverParId(etat.seances, seanceId);
   if (!s) { return; }
   var html = '<div class="modal-entete"><h2>' + echapperHtml(s.nom) + '</h2><button class="bouton-fermer" data-action="fermer-modal">&times;</button></div>';
+  var alertesApercu = tendonsEnAlerte();
   for (var i = 0; i < s.exercices.length; i++) {
     var e = s.exercices[i];
     var ref = trouverParId(etat.exercices, e.exerciceId);
@@ -143,6 +152,8 @@ function ouvrirApercuSeance(seanceId, agendaId) {
     html += '<div class="carte" style="padding:10px; margin-bottom:8px;">';
     html += '<div class="ligne"><strong>' + (i + 1) + '. ' + echapperHtml(ref ? ref.nom : '(exercice supprimé)') + '</strong><span class="donnee-num">' + detail + '</span></div>';
     if (infos.length) { html += '<div class="texte-att" style="margin-top:4px;">' + echapperHtml(infos.join(' · ')) + '</div>'; }
+    var alerteT = ref ? texteAlerteTendon(ref, alertesApercu) : '';
+    if (alerteT) { html += '<div class="douleur-alerte" style="margin:6px 0 0 0;">' + echapperHtml(alerteT) + '</div>'; }
     html += '</div>';
   }
   if (agendaId) {
@@ -993,7 +1004,7 @@ function rendreExercicesActifs() {
           html += '<button class="bouton-note' + (serie.note ? ' bouton-note-remplie' : '') + '" data-action="basculer-note-serie"' + attrs + '>&#9998;</button>';
           html += '<button class="serie-suppr" data-action="supprimer-serie"' + attrs + '>&times;</button>';
           html += '</span></div>';
-          if (!estEchauffement) { html += htmlAlerteDouleur(ligneEx.exerciceId); }
+          if (!estEchauffement) { html += htmlAlerteDouleur(ligneEx.exerciceId) + htmlAlerteTendon(ligneEx.exerciceId); }
           if (!estEchauffement) {
             html += ((ligneEx.structure === 'fourchette' && ligneEx.repsMax > ligneEx.repsMin) || ligneEx.structure === 'echec')
               ? htmlSuggestionFourchette(ligneEx, serie, e, s)
@@ -1214,6 +1225,64 @@ function planifierFermetureChamp(exIndex, champ) {
     var l = etat.seanceActive ? etat.seanceActive.exercices[exIndex] : null;
     if (l && champRempli(l, champ)) { fermerChampAnime(exIndex, champ); }
   }, 700);
+}
+
+/* ===== Tendons sensibles : douleur >= seuil sur les 10 derniers jours ===== */
+var TENDON_ALERTE_JOURS = 10;
+
+function tendonsEnAlerte() {
+  var alertes = {};
+  var limite = formaterDateISO(new Date(Date.now() - TENDON_ALERTE_JOURS * 86400000));
+  function noter(ligne) {
+    if (ligne.douleur >= DOULEUR_SEUIL && TENDONS_CHARGE.indexOf(ligne.zoneDouleur) !== -1) { alertes[ligne.zoneDouleur] = true; }
+  }
+  var i, j;
+  for (i = 0; i < etat.agenda.length; i++) {
+    var a = etat.agenda[i];
+    if (a.statut !== 'termine' || !a.resultat || a.date < limite) { continue; }
+    for (j = 0; j < a.resultat.exercices.length; j++) { noter(a.resultat.exercices[j]); }
+  }
+  if (etat.seanceActive) {
+    for (j = 0; j < etat.seanceActive.exercices.length; j++) { noter(etat.seanceActive.exercices[j]); }
+  }
+  return Object.keys(alertes);
+}
+
+/* Tendons sensibles que cet exercice sollicite */
+function alertesPourExercice(ex, alertes) {
+  var res = [], t = tendonsExercice(ex);
+  alertes = alertes || tendonsEnAlerte();
+  for (var i = 0; i < t.length; i++) {
+    if (alertes.indexOf(t[i]) !== -1) { res.push(t[i]); }
+  }
+  return res;
+}
+
+/* Jusqu'à 3 exercices du même groupe qui ne sollicitent aucun tendon sensible */
+function alternativesExercice(ex, alertes) {
+  var res = [];
+  for (var i = 0; i < etat.exercices.length && res.length < 3; i++) {
+    var c = etat.exercices[i];
+    if (c.id === ex.id || c.groupe !== ex.groupe) { continue; }
+    if (alertesPourExercice(c, alertes).length === 0) { res.push(c.nom); }
+  }
+  return res;
+}
+
+function texteAlerteTendon(ex, alertes) {
+  var concernes = alertesPourExercice(ex, alertes);
+  if (concernes.length === 0) { return ''; }
+  var t = 'Tendon sensible : ' + concernes.join(', ').toLowerCase() + '.';
+  var alt = alternativesExercice(ex, alertes);
+  t += alt.length ? ' Alternatives : ' + alt.join(', ') + '.' : ' Pas d\'alternative sans ce tendon dans ta bibliothèque : baisse la charge.';
+  return t;
+}
+
+function htmlAlerteTendon(exerciceId) {
+  var ex = trouverParId(etat.exercices, exerciceId);
+  if (!ex) { return ''; }
+  var t = texteAlerteTendon(ex);
+  return t ? '<div class="douleur-alerte">' + echapperHtml(t) + '</div>' : '';
 }
 
 function mettreAJourChrono() {
