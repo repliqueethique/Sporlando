@@ -9,6 +9,7 @@ function demarrerSeanceDepuisModele(seanceModeleId, agendaEntryId) {
   if (!modele) { afficherToast('Cette séance n\'existe plus.'); return; }
 
   demanderEchauffement(function () {
+    var facteurRep = facteurReprise();
     var exercicesActifs = modele.exercices.map(function (e) {
       var structure = e.structure || 'lineaire';
       /* Préremplissage automatique : le record (poids + reps correspondantes) sert de référence
@@ -21,6 +22,9 @@ function demarrerSeanceDepuisModele(seanceModeleId, agendaEntryId) {
       if (structure === 'maintien' || structure === 'poids_corps' || structure === 'cardio') {
         poidsBase = (structure === 'cardio') ? 0 : e.poids;   /* lest éventuel */
         repsBase = e.reps;                                      /* secondes, reps ou minutes de la séance modèle */
+      }
+      if (facteurRep < 1 && poidsBase > 0 && structure !== 'cardio' && structure !== 'maintien' && structure !== 'poids_corps') {
+        poidsBase = arrondirPoids(poidsBase * facteurRep);
       }
       var exRef = trouverParId(etat.exercices, e.exerciceId);
       var equip = e.equipement || (exRef && exRef.equipement) || 'aucun';
@@ -54,6 +58,7 @@ function demarrerSeanceDepuisModele(seanceModeleId, agendaEntryId) {
     
     exercicesDeplies = {};
     champsOuverts = {};
+    if (facteurRep < 1) { afficherToast('Reprise après pause : charges réduites à ' + Math.round(facteurRep * 100) + ' %.'); }
     etat.seanceActive = {
       seanceModeleId: seanceModeleId,
       agendaEntryId: agendaEntryId || null,
@@ -971,6 +976,7 @@ function rendreExercicesActifs() {
       }
       if (ligneEx.tempo) { badges += '<span class="badge-technique">Tempo ' + echapperHtml(ligneEx.tempo) + '</span>'; }
       if (badges) { html += '<div class="badges-zone">' + badges + '</div>'; }
+      html += htmlBoutonRampe(ligneEx, e, estActif);
 
       /* Prochaine série à faire (uniquement sur l'exercice en cours) */
       var indexProchaineSerie = -1;
@@ -1283,6 +1289,64 @@ function htmlAlerteTendon(exerciceId) {
   if (!ex) { return ''; }
   var t = texteAlerteTendon(ex);
   return t ? '<div class="douleur-alerte">' + echapperHtml(t) + '</div>' : '';
+}
+
+/* ===== Rampe d'échauffement : 50 / 70 / 85 % de la charge de travail ===== */
+function calculerRampe(ligneEx, exIndex) {
+  var ref = null, i;
+  for (i = 0; i < ligneEx.series.length; i++) {
+    if (!ligneEx.series[i].echauffement) { ref = ligneEx.series[i]; break; }
+  }
+  var type = ligneEx.structure || 'lineaire';
+  if (!ref || !(ref.poids > 0) || type === 'cardio' || type === 'maintien' || type === 'poids_corps') { return []; }
+  var vide = obtenirEquipementExercice(exIndex).poidsVide || 0;
+  var etapes = [{ f: 0.5, reps: 8 }, { f: 0.7, reps: 5 }, { f: 0.85, reps: 3 }];
+  var res = [], dernier = 0;
+  for (i = 0; i < etapes.length; i++) {
+    var p = Math.max(vide, arrondirPoids(ref.poids * etapes[i].f));
+    if (p <= dernier || p >= ref.poids) { continue; }
+    res.push({ poids: p, reps: etapes[i].reps });
+    dernier = p;
+  }
+  return res;
+}
+
+function htmlBoutonRampe(ligneEx, e, estActif) {
+  if (!estActif) { return ''; }
+  for (var i = 0; i < ligneEx.series.length; i++) {
+    if (ligneEx.series[i].echauffement || ligneEx.series[i].fait) { return ''; }
+  }
+  var r = calculerRampe(ligneEx, e);
+  if (r.length < 2) { return ''; }
+  var poids = [];
+  for (var k = 0; k < r.length; k++) { poids.push(nombreCourt(r[k].poids)); }
+  return '<button class="sx-lest" data-action="ajouter-rampe" data-ex="' + e + '">+ Rampe d\'échauffement : ' + poids.join(' → ') + ' kg</button>';
+}
+
+function ajouterRampe(exIndex) {
+  var ligneEx = etat.seanceActive.exercices[exIndex];
+  var r = calculerRampe(ligneEx, exIndex);
+  for (var i = r.length - 1; i >= 0; i--) {
+    ligneEx.series.splice(0, 0, { poids: r[i].poids, reps: r[i].reps, fait: false, note: '', echauffement: true });
+  }
+  dernierAjoutSerie = { ex: exIndex, serie: 0 };
+  sauvegarderEtat();
+  rendreExercicesActifs();
+}
+
+function facteurReprise() {
+  var fin = dateRepriseAnalyse();
+  if (!fin) { return 1; }
+  var premiere = null;
+  for (var i = 0; i < etat.agenda.length; i++) {
+    var a = etat.agenda[i];
+    if (a.statut === 'termine' && a.date > fin && (premiere === null || a.date < premiere)) { premiere = a.date; }
+  }
+  var ref = premiere || formaterDateISO(new Date());
+  var jours = Math.floor((dateDepuisISO(formaterDateISO(new Date())) - dateDepuisISO(ref)) / 86400000);
+  if (jours <= 6) { return 0.7; }
+  if (jours <= 13) { return 0.85; }
+  return 1;
 }
 
 function mettreAJourChrono() {

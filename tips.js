@@ -272,6 +272,24 @@ var TIPS_QUOTIDIENS = [
     texte: 'Une séance moyenne réalisée régulièrement contribue davantage aux adaptations physiologiques et à la pérennité de la pratique qu’une séance isolée parfaite suivie d’un abandon.',
     sourceLabel: 'Garber et al., 2011 — ACSM Position Stand (PubMed)',
     sourceUrl: 'https://pubmed.ncbi.nlm.nih.gov/21694556/'
+  },
+  {
+    id: 'tip-31',
+    numero: 31,
+    domaine: 'Tendons & Douleur',
+    titre: 'Isométriques : un effet antalgique sur le tendon rotulien',
+    texte: 'Chez des sportifs atteints de tendinopathie rotulienne, une série de contractions isométriques maintenues (5 × 45 s à environ 70 % de l’effort maximal) a réduit la douleur à l’effort juste après la séance. Une piste utile pour préparer un genou sensible, tant que l’effort reste sous un seuil de douleur supportable.',
+    sourceLabel: 'Rio et al., 2015 — British Journal of Sports Medicine (PubMed)',
+    sourceUrl: 'https://pubmed.ncbi.nlm.nih.gov/25979840/'
+  },
+  {
+    id: 'tip-32',
+    numero: 32,
+    domaine: 'Tendons & Douleur',
+    titre: 'Continuer à charger le tendon, avec la douleur comme guide',
+    texte: 'Dans un essai randomisé sur la tendinopathie d’Achille, des patients ont pu continuer des activités sollicitant le tendon (course, sauts) en suivant un modèle de suivi de la douleur, sans effet négatif par rapport à l’arrêt. Principe : douleur modérée pendant l’effort, retour à la normale le lendemain ; sinon, on réduit la charge plutôt que de tout arrêter.',
+    sourceLabel: 'Silbernagel et al., 2007 — American Journal of Sports Medicine (DOI)',
+    sourceUrl: 'https://doi.org/10.1177/0363546506298279'
   }
 ];
 
