@@ -454,6 +454,25 @@ function allerVersRessentiJour() {
 
 var GROUPES_MUSCULAIRES = ['Pectoraux', 'Dos', 'Épaules', 'Bras', 'Jambes', 'Abdominaux', 'Cardio', 'Autre'];
 
+/* Tendons suivis, et tendons sollicités par défaut selon le groupe musculaire */
+var TENDONS_CHARGE = ['Épaule', 'Coude', 'Poignet', 'Genou', 'Achille'];
+var TENDONS_PAR_GROUPE = {
+  'Pectoraux': ['Épaule', 'Coude'],
+  'Dos': ['Épaule', 'Coude'],
+  'Épaules': ['Épaule'],
+  'Bras': ['Coude', 'Poignet'],
+  'Jambes': ['Genou'],
+  'Cardio': ['Genou', 'Achille']
+};
+
+function tendonsExercice(ex) {
+  if (!ex) { return []; }
+  if (Array.isArray(ex.tendons)) { return ex.tendons; }
+  var liste = (TENDONS_PAR_GROUPE[ex.groupe] || []).slice();
+  if (ex.nom && ex.nom.toLowerCase().indexOf('mollet') !== -1 && liste.indexOf('Achille') === -1) { liste.push('Achille'); }
+  return liste;
+}
+
 var CATEGORIES_ALIMENTS = [
   'Protéines végétales',
   'Céréales et féculents',

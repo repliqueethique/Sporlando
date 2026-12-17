@@ -779,6 +779,16 @@ function ouvrirFormulaireExercice(idExercice) {
   html += '<div id="ex-zone-materiel-ligne" class="ex-ligne-materiel"></div>';
   html += '</div>';
 
+  /* Tendons sollicités */
+  var tendonsActifs = tendonsExercice(exercice);
+  html += '<div class="carte ex-bloc">';
+  html += '<div class="texte-att" style="margin-bottom:8px;">Tendons sollicités</div>';
+  html += '<div class="douleur-chips" id="ex-zone-tendons">';
+  for (var tz = 0; tz < TENDONS_CHARGE.length; tz++) {
+    html += '<button type="button" class="chip-rapide' + (tendonsActifs.indexOf(TENDONS_CHARGE[tz]) !== -1 ? ' chip-actif' : '') + '" data-action="basculer-tendon-exercice" data-tendon="' + echapperHtml(TENDONS_CHARGE[tz]) + '">' + echapperHtml(TENDONS_CHARGE[tz]) + '</button>';
+  }
+  html += '</div></div>';
+
   /* 4. Poids / Répétitions / Séries / Intensité sur la même ligne */
   html += '<div class="carte ex-bloc">';
   html += '<div class="ex-quatre-champs">';
@@ -806,6 +816,13 @@ function ouvrirFormulaireExercice(idExercice) {
   initialiserMusclesEdition(exercice);
   rafraichirDiagrammeMuscles();
   rafraichirZoneMaterielExercice();
+}
+
+function lireTendonsFormulaire() {
+  var resultat = [];
+  var actifs = document.querySelectorAll('#ex-zone-tendons .chip-actif');
+  for (var i = 0; i < actifs.length; i++) { resultat.push(actifs[i].getAttribute('data-tendon')); }
+  return resultat;
 }
 
 function enregistrerExercice(idExistant) {
@@ -837,7 +854,8 @@ function enregistrerExercice(idExistant) {
     securiteCran: document.getElementById('champ-ex-securite').value.trim(),
     securiteSens: document.getElementById('champ-ex-securite-sens').value,
     typeDefaut: document.getElementById('champ-ex-type').value,
-    techniqueDefaut: document.getElementById('champ-ex-technique').value
+    techniqueDefaut: document.getElementById('champ-ex-technique').value,
+    tendons: lireTendonsFormulaire()
   };
   if (idExistant && exerciceExistant) {
     exerciceExistant.nom = donnees.nom;
@@ -854,6 +872,7 @@ function enregistrerExercice(idExistant) {
     exerciceExistant.securiteCran = donnees.securiteCran;
     exerciceExistant.securiteSens = donnees.securiteSens;
     exerciceExistant.typeDefaut = donnees.typeDefaut;
+    exerciceExistant.tendons = donnees.tendons;
     exerciceExistant.techniqueDefaut = donnees.techniqueDefaut;
   } else {
     donnees.id = genererId();

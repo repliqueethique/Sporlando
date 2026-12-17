@@ -1148,3 +1148,11 @@
 }
 .btn-champ-forte { border-color: var(--couleur-alerte); color: var(--couleur-alerte); }
 .btn-champ-forte .btn-champ-val { background: var(--couleur-alerte); }
+
+/* ===== Charge par tendon ===== */
+.tendon-barre { position: relative; }
+.tendon-repere {
+  position: absolute; top: 0; bottom: 0;
+  width: 2px; margin-left: -1px;
+  background: var(--couleur-texte); opacity: 0.7;
+}

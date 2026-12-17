@@ -1324,6 +1324,85 @@ function appliquerOpaciteGradueeSilhouette(zoneSilhouette, scores) {
   }
 }
 
+/* Séries validées (hors échauffement) par tendon, sur la semaine commençant à lundiDebut */
+function calculerChargeTendons(lundiDebut) {
+  var lundiFin = new Date(lundiDebut.getFullYear(), lundiDebut.getMonth(), lundiDebut.getDate() + 7);
+  var dateDebutISO = formaterDateISO(lundiDebut);
+  var dateFinISO = formaterDateISO(lundiFin);
+  var charge = {}, t, e, j;
+  for (t = 0; t < TENDONS_CHARGE.length; t++) { charge[TENDONS_CHARGE[t]] = 0; }
+  var entrees = etat.agenda.filter(function (a) {
+    return a.statut === 'termine' && a.resultat && a.date >= dateDebutISO && a.date < dateFinISO;
+  });
+  for (e = 0; e < entrees.length; e++) {
+    var lignes = entrees[e].resultat.exercices;
+    for (j = 0; j < lignes.length; j++) {
+      var exRef = trouverParId(etat.exercices, lignes[j].exerciceId);
+      if (!exRef) { continue; }
+      var nb = lignes[j].series.filter(function (s) { return s.fait && !s.echauffement; }).length;
+      if (nb === 0) { continue; }
+      var tendons = tendonsExercice(exRef);
+      for (t = 0; t < tendons.length; t++) {
+        if (charge[tendons[t]] !== undefined) { charge[tendons[t]] += nb; }
+      }
+    }
+  }
+  return charge;
+}
+
+/* Compare la semaine à la moyenne des 4 semaines précédentes */
+function analyserChargeTendons(lundi) {
+  var actuelle = calculerChargeTendons(lundi);
+  var somme = {}, t, i;
+  for (t = 0; t < TENDONS_CHARGE.length; t++) { somme[TENDONS_CHARGE[t]] = 0; }
+  for (i = 1; i <= 4; i++) {
+    var c = calculerChargeTendons(new Date(lundi.getFullYear(), lundi.getMonth(), lundi.getDate() - 7 * i));
+    for (t = 0; t < TENDONS_CHARGE.length; t++) { somme[TENDONS_CHARGE[t]] += c[TENDONS_CHARGE[t]]; }
+  }
+  var resultat = [];
+  for (t = 0; t < TENDONS_CHARGE.length; t++) {
+    var nom = TENDONS_CHARGE[t];
+    var act = actuelle[nom], moy = somme[nom] / 4, alerte = '';
+    if (moy > 0 && act >= moy * 1.3 && act - moy >= 3) { alerte = 'pic'; }
+    else if (moy === 0 && act >= 6) { alerte = 'nouveau'; }
+    resultat.push({ tendon: nom, actuelle: act, moyenne: moy, alerte: alerte });
+  }
+  return resultat;
+}
+
+function rendreChargeTendons(lundi) {
+  var zone = document.getElementById('equilibre-zone-tendons');
+  if (!zone) { return; }
+  var analyse = analyserChargeTendons(lundi);
+  var max = 0, i;
+  for (i = 0; i < analyse.length; i++) {
+    if (analyse[i].actuelle > max) { max = analyse[i].actuelle; }
+    if (analyse[i].moyenne > max) { max = analyse[i].moyenne; }
+  }
+  var html = '<h2 class="carte-titre">Charge par tendon</h2>';
+  if (max === 0) {
+    zone.innerHTML = html + '<div class="texte-att">Aucune série enregistrée sur cette période.</div>';
+    return;
+  }
+  for (i = 0; i < analyse.length; i++) {
+    var a = analyse[i];
+    if (a.actuelle === 0 && a.moyenne === 0) { continue; }
+    var pct = Math.round(a.actuelle / max * 100);
+    var pctMoy = Math.round(a.moyenne / max * 100);
+    html += '<div class="equilibre-ligne">';
+    html += '<div class="ligne"><span>' + echapperHtml(a.tendon) + '</span><span class="donnee-num">' + a.actuelle + ' séries · moy. ' + nombreCourt(a.moyenne) + '</span></div>';
+    html += '<div class="equilibre-barre-fond tendon-barre"><div class="equilibre-barre-remplie" style="width:' + pct + '%;"></div><i class="tendon-repere" style="left:' + pctMoy + '%;"></i></div>';
+    if (a.alerte === 'pic') {
+      html += '<div class="alerte-equilibre" style="margin-top:6px;">&#9888; Pic de charge : +' + Math.round((a.actuelle / a.moyenne - 1) * 100) + ' % par rapport à ta moyenne.</div>';
+    } else if (a.alerte === 'nouveau') {
+      html += '<div class="alerte-equilibre" style="margin-top:6px;">&#9888; Tendon peu sollicité jusqu\'ici : monte la charge progressivement.</div>';
+    }
+    html += '</div>';
+  }
+  html += '<div class="texte-att" style="margin-top:6px;">Trait vertical = moyenne des 4 semaines précédentes. Les tendons s\'adaptent plus lentement que les muscles.</div>';
+  zone.innerHTML = html;
+}
+
 function rendreEquilibre() {
   var libelleZone = document.getElementById('equilibre-libelle-semaine');
   if (!libelleZone) { return; }
@@ -1374,6 +1453,7 @@ function rendreEquilibre() {
     htmlAlerte += '<div class="alerte-equilibre-ok">&#10003; Équilibre correct (' + volPec + ' vs ' + volDos + ' séries).</div>';
   }
   document.getElementById('equilibre-zone-alerte').innerHTML = htmlAlerte;
+  rendreChargeTendons(lundi);
 
   var zoneSilhouette = document.getElementById('equilibre-zone-silhouette');
   if (zoneSilhouette && typeof construireDiagrammeMuscles === 'function') {
@@ -1667,11 +1747,33 @@ function detecterDouleursTendons() {
   return suggestions;
 }
 
+function detecterPicsTendons() {
+  var suggestions = [];
+  if (typeMesocycleProgrammeActifEstDecharge()) { return suggestions; }
+  var analyse = analyserChargeTendons(lundiDeLaSemaine(new Date()));
+  for (var i = 0; i < analyse.length; i++) {
+    var a = analyse[i];
+    if (a.alerte === 'pic') {
+      suggestions.push({
+        titre: 'Pic de charge sur le tendon : ' + a.tendon.toLowerCase(),
+        explication: 'Cette semaine, ' + a.actuelle + ' séries sollicitent ce tendon, contre ' + nombreCourt(a.moyenne) + ' en moyenne ces 4 dernières semaines. Évite d\'augmenter encore le volume cette semaine, et pense à la séance Tendons (isométriques, excentriques).'
+      });
+    } else if (a.alerte === 'nouveau') {
+      suggestions.push({
+        titre: 'Nouvelle sollicitation : ' + a.tendon.toLowerCase(),
+        explication: a.actuelle + ' séries cette semaine sur un tendon peu travaillé jusqu\'ici. Les tendons s\'adaptent lentement : monte la charge par paliers.'
+      });
+    }
+  }
+  return suggestions;
+}
+
 function genererSuggestions() {
   var suggestions = [];
   var sugFatigue = suggestionFatigue();
   if (sugFatigue) { suggestions.push(sugFatigue); }
   suggestions = suggestions.concat(detecterDouleursTendons());
+  suggestions = suggestions.concat(detecterPicsTendons());
   suggestions = suggestions.concat(detecterPlateaux());
   return suggestions;
 }
