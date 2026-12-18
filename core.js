@@ -433,7 +433,8 @@ function afficherBanniereRappels(rappelsDus) {
   html += '<div class="checklist-entete"><span class="titre-affichage">À noter aujourd\'hui</span></div>';
   rappelsDus.forEach(function (rappel) {
     var estRessenti = (rappel.id === 'sommeil' || rappel.id === 'fatigue' || rappel.id === 'stress');
-    html += '<div class="checklist-ligne"' + (estRessenti ? ' data-action="aller-vers-ressenti" style="cursor:pointer;"' : '') + '>';
+    var actionLigne = estRessenti ? 'aller-vers-ressenti' : (rappel.id === 'tendons' ? 'ouvrir-tendons' : '');
+    html += '<div class="checklist-ligne"' + (actionLigne ? ' data-action="' + actionLigne + '" style="cursor:pointer;"' : '') + '>';
     html += '<button class="bulle-validation checklist-bouton" data-action="marquer-rappel-fait" data-rappel-id="' + rappel.id + '" title="Marquer comme fait">✓</button>';
     html += '<span class="checklist-texte">' + echapperHtml(rappel.label) + '</span>';
     html += '</div>';

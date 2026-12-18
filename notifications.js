@@ -10,7 +10,9 @@ var RAPPELS_DEFAUT = [
   { id: 'stress',    label: 'Niveau de stress',       heure: '08:00', actif: true },
   { id: 'seance',    label: 'Séance prévue',          heure: '17:00', actif: true },
   { id: 'pesee',     label: 'Se peser',               heure: '08:00', actif: false },
-  { id: 'b12',       label: 'Prendre ma B12',         heure: '12:00', actif: true }
+  { id: 'b12',       label: 'Prendre ma B12',         heure: '12:00', actif: true },
+  { id: 'tendons',   label: 'Séance tendons (7 jours sans)', heure: '18:00', actif: true }
+
 ];
 
 function chargerReglagesRappels() {
@@ -120,6 +122,14 @@ function aSeancePrevueAujourdhui() {
   return etat.agenda.some(function (a) { return a.date === aujourdHui && a.statut === 'planifie'; });
 }
 
+/* Vrai si la séance Tendons n'a pas été faite depuis 7 jours (ou jamais) */
+function tendonsAFaire() {
+  var dates = Object.keys(etat.tendonsFaits || {}).sort();
+  if (dates.length === 0) { return true; }
+  var jours = Math.floor((dateDepuisISO(formaterDateISO(new Date())) - dateDepuisISO(dates[dates.length - 1])) / 86400000);
+  return jours >= 7;
+}
+
 function verifierRappelsDus() {
   var rappelsDus = [];
   reglagesRappels.forEach(function (rappel) {
@@ -127,6 +137,7 @@ function verifierRappelsDus() {
     if (rappelEstFaitAujourdhui(rappel.id)) { return; }
     if (!heureActuelleDepassee(rappel.heure)) { return; }
     if (rappel.id === 'seance' && !aSeancePrevueAujourdhui()) { return; }
+    if (rappel.id === 'tendons' && !tendonsAFaire()) { return; }
     rappelsDus.push(rappel);
   });
   return rappelsDus;
