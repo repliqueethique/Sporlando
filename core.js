@@ -24,7 +24,10 @@ function obtenirDateJourReference() {
 function checklistDuJour(dateISO) {
   etat.checklistParDate = etat.checklistParDate || {};
   if (!etat.checklistParDate[dateISO]) {
-    etat.checklistParDate[dateISO] = { eau: false, etirements: false, pesee: false };
+    etat.checklistParDate[dateISO] = { eau: false, etirements: false, pesee: false, tip: false };
+  }
+  if (etat.checklistParDate[dateISO].tip === undefined) {
+    etat.checklistParDate[dateISO].tip = false;
   }
   return etat.checklistParDate[dateISO];
 }
@@ -33,7 +36,7 @@ function checklistEstComplete(dateISO) {
   etat.checklistParDate = etat.checklistParDate || {};
   var c = etat.checklistParDate[dateISO];
   if (!c) { return false; }
-  return c.eau && c.etirements && c.pesee;
+  return !!(c.eau && c.etirements && c.pesee && c.tip);
 }
 
 function verifierResetQuotidien() {
@@ -67,9 +70,18 @@ function rendreChecklistQuotidienne() {
   carte.classList.remove('carte-checklist-disparition');
 
   var boutons = carte.querySelectorAll('.todo-bouton');
+  var tachesRoutine = ['eau', 'etirements', 'pesee', 'tip'];
   var nbFaites = 0;
   boutons.forEach(function (bouton) {
     var tache = bouton.getAttribute('data-tache');
+    if (tache === 'tip') {
+      if (checklist.tip) {
+        bouton.classList.add('todo-fait');
+      } else {
+        bouton.classList.remove('todo-fait');
+      }
+      return;
+    }
     if (checklist[tache]) {
       bouton.classList.add('todo-fait');
       nbFaites++;
@@ -77,9 +89,10 @@ function rendreChecklistQuotidienne() {
       bouton.classList.remove('todo-fait');
     }
   });
+  if (checklist.tip) { nbFaites++; }
 
   var remplie = document.getElementById('todo-progression-remplie');
-  if (remplie) { remplie.style.width = Math.round((nbFaites / 3) * 100) + '%'; }
+  if (remplie) { remplie.style.width = Math.round((nbFaites / tachesRoutine.length) * 100) + '%'; }
 }
 
 function fermerCarteChecklistAvecAnimation() {
