@@ -106,9 +106,11 @@ function dessinerListeSelecteurExercice(filtre) {
   zone.innerHTML = html;
 }
 
-function pointsPoidsMaxParSeance(exerciceId) {
+function pointsPoidsMaxParSeance(exerciceId, apresDate) {
   var points = [];
-  var entrees = etat.agenda.filter(function (a) { return a.statut === 'termine' && a.resultat && !a.decharge && (!apresDate || a.date > apresDate); });
+  var entreesTerminees = etat.agenda.filter(function (a) {
+    return a.statut === 'termine' && a.resultat && !a.decharge && (!apresDate || a.date > apresDate);
+  });
   entreesTerminees.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
   for (var i = 0; i < entreesTerminees.length; i++) {
     var entree = entreesTerminees[i];
