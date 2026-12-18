@@ -184,6 +184,7 @@
 #etat-titre-fatigue::before { content: '\1F634\00a0'; }
 #etat-titre-stress::before  { content: '\1F624\00a0'; }
 #etat-titre-sommeil::before { content: '\1F319\00a0'; }
+#etat-titre-raideur::before { content: '\1F512\00a0'; }
 
 /* --- Déclinaisons par thème --- */
 :root[data-theme="effroi"] .hist-ligne {

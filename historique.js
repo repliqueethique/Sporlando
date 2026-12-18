@@ -364,8 +364,9 @@ function rendreGraphiqueEtat() {
   document.getElementById('etat-titre-fatigue').innerHTML = 'Fatigue (' + libellePeriode + ')';
   document.getElementById('etat-titre-stress').innerHTML = 'Stress (' + libellePeriode + ')';
   document.getElementById('etat-titre-sommeil').innerHTML = 'Sommeil (' + libellePeriode + ')';
+  document.getElementById('etat-titre-raideur').innerHTML = 'Raideur au réveil (' + libellePeriode + ')';
 
-  var pointsSommeil = [], pointsFatigue = [], pointsStress = [], pointsHumeur = [];
+  var pointsSommeil = [], pointsFatigue = [], pointsStress = [], pointsHumeur = [], pointsRaideur = [];
 
   dates.forEach(function (date) {
     var j = etat.ressentiQuotidien[date];
@@ -373,6 +374,7 @@ function rendreGraphiqueEtat() {
     pointsFatigue.push({ date: date, valeur: j.fatigue !== undefined ? j.fatigue : 4 });
     pointsStress.push({ date: date, valeur: j.stress !== undefined ? j.stress : 4 });
     pointsHumeur.push({ date: date, valeur: j.humeur !== undefined ? j.humeur : 4 });
+    pointsRaideur.push({ date: date, valeur: j.raideur !== undefined ? j.raideur : 0 });
   });
 
   // inverserAxe = true pour fatigue/stress : raw 0 -> affiché en haut (maximum), raw 8 -> affiché en bas (minimum)
@@ -380,6 +382,7 @@ function rendreGraphiqueEtat() {
   document.getElementById('etat-zone-fatigue').innerHTML = construireSvgCourbe(pointsFatigue, '/8', '#f59e0b', 0, 8, true);
   document.getElementById('etat-zone-stress').innerHTML = construireSvgCourbe(pointsStress, '/8', '#ef4444', 0, 8, true);
   document.getElementById('etat-zone-humeur').innerHTML = construireSvgCourbe(pointsHumeur, '/8', '#10b981', 0, 8, false);
+  document.getElementById('etat-zone-raideur').innerHTML = construireSvgCourbe(pointsRaideur, '', '#a78bfa', 0, 4, false);
 
   if (vueCombineeEtatVisible) { rendreGraphiqueEtatCombine(); }
 
@@ -388,7 +391,7 @@ function rendreGraphiqueEtat() {
 
 /* ---- Vue superposée : mêmes courbes, même période, même grille, même inversion ---- */
 
-var visibiliteCourbesEtat = { sommeil: true, fatigue: true, stress: true, humeur: true };
+var visibiliteCourbesEtat = { sommeil: true, fatigue: true, stress: true, humeur: true, raideur: true };
 var vueCombineeEtatVisible = false;
 
 function definitionsCourbesEtat() {
@@ -396,7 +399,8 @@ function definitionsCourbesEtat() {
     { cle: 'sommeil', nom: 'Sommeil', couleur: '#3b82f6', defaut: 8, min: 0, max: 24, inverser: false },
     { cle: 'fatigue', nom: 'Fatigue', couleur: '#f59e0b', defaut: 4, min: 0, max: 8,  inverser: true },
     { cle: 'stress',  nom: 'Stress',  couleur: '#ef4444', defaut: 4, min: 0, max: 8,  inverser: true },
-    { cle: 'humeur',  nom: 'Humeur',  couleur: '#10b981', defaut: 4, min: 0, max: 8,  inverser: false }
+    { cle: 'humeur',  nom: 'Humeur',  couleur: '#10b981', defaut: 4, min: 0, max: 8,  inverser: false },
+    { cle: 'raideur', nom: 'Raideur', couleur: '#a78bfa', defaut: 0, min: 0, max: 3,  inverser: false }
   ];
 }
 
