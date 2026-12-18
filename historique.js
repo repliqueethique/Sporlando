@@ -1768,11 +1768,24 @@ function detecterPicsTendons() {
   return suggestions;
 }
 
+function detecterRaideursTendons() {
+  var suggestions = [];
+  var zones = zonesRaideurRecurrente();
+  for (var i = 0; i < zones.length; i++) {
+    suggestions.push({
+      titre: 'Raideur au réveil : ' + zones[i].zone.toLowerCase(),
+      explication: 'Raideur modérée ou forte sur ' + zones[i].nb + ' des 3 derniers jours. Une raideur matinale qui revient est un signal précoce de surcharge du tendon : allège les exercices qui le sollicitent et fais la séance Tendons.'
+    });
+  }
+  return suggestions;
+}
+
 function genererSuggestions() {
   var suggestions = [];
   var sugFatigue = suggestionFatigue();
   if (sugFatigue) { suggestions.push(sugFatigue); }
   suggestions = suggestions.concat(detecterDouleursTendons());
+  suggestions = suggestions.concat(detecterRaideursTendons());
   suggestions = suggestions.concat(detecterPicsTendons());
   suggestions = suggestions.concat(detecterPlateaux());
   return suggestions;

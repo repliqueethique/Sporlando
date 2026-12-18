@@ -255,6 +255,7 @@ function rendreRessentiJour() {
       bouton.setAttribute('data-actif', donnees[champ] ? 'true' : 'false');
     }
   });
+  rendreRaideur();
 }
 
 (function () {
@@ -589,6 +590,65 @@ function validerHeurePrete() {
   }
   fermerModal();
   enregistrerPrete(cle, d.getTime());
+}
+
+/* ===== Raideur au réveil (page État) ===== */
+var NIVEAUX_RAIDEUR = ['Aucune', 'Légère', 'Modérée', 'Forte'];
+
+function entreeRessentiJour() {
+  var jour = obtenirDateJourReference();
+  if (!etat.ressentiQuotidien[jour]) { etat.ressentiQuotidien[jour] = { sommeil: 7, fatigue: 5, stress: 5, humeur: 4 }; }
+  return etat.ressentiQuotidien[jour];
+}
+
+function rendreRaideur() {
+  var zone = document.getElementById('zone-raideur');
+  if (!zone) { return; }
+  var d = etat.ressentiQuotidien[obtenirDateJourReference()] || {};
+  var niveau = (d.raideur === undefined) ? null : d.raideur;
+  var h = '<label>Raideur au réveil</label><div class="douleur-chips">';
+  for (var n = 0; n < NIVEAUX_RAIDEUR.length; n++) {
+    h += '<button type="button" class="chip-rapide' + (n >= 2 ? ' chip-douleur-forte' : '') + (niveau === n ? ' chip-actif' : '') + '" data-action="choisir-raideur" data-valeur="' + n + '">' + NIVEAUX_RAIDEUR[n] + '</button>';
+  }
+  h += '</div>';
+  if (niveau > 0) {
+    h += '<div class="douleur-chips douleur-zones">';
+    for (var z = 0; z < ZONES_TENDONS.length; z++) {
+      h += '<button type="button" class="chip-rapide' + (d.raideurZone === ZONES_TENDONS[z] ? ' chip-actif' : '') + '" data-action="choisir-zone-raideur" data-zone="' + echapperHtml(ZONES_TENDONS[z]) + '">' + echapperHtml(ZONES_TENDONS[z]) + '</button>';
+    }
+    h += '</div>';
+  }
+  zone.innerHTML = h;
+}
+
+function choisirRaideur(valeur) {
+  var d = entreeRessentiJour();
+  if (d.raideur === valeur) { delete d.raideur; } else { d.raideur = valeur; }
+  if (!(d.raideur > 0)) { d.raideurZone = ''; }
+  sauvegarderEtat();
+  rendreRaideur();
+}
+
+function choisirZoneRaideur(zone) {
+  var d = entreeRessentiJour();
+  d.raideurZone = (d.raideurZone === zone) ? '' : zone;
+  sauvegarderEtat();
+  rendreRaideur();
+}
+
+/* Zones où une raideur modérée ou forte revient sur au moins 2 des 3 derniers jours */
+function zonesRaideurRecurrente() {
+  var compte = {}, zones = [], i;
+  for (i = 0; i < 3; i++) {
+    var d = new Date();
+    d.setDate(d.getDate() - i);
+    var r = etat.ressentiQuotidien[formaterDateISO(d)];
+    if (r && r.raideur >= 2 && r.raideurZone) { compte[r.raideurZone] = (compte[r.raideurZone] || 0) + 1; }
+  }
+  for (var z in compte) {
+    if (compte.hasOwnProperty(z) && compte[z] >= 2) { zones.push({ zone: z, nb: compte[z] }); }
+  }
+  return zones;
 }
 
 function modifierRessenti(champ, valeur) {
@@ -1250,6 +1310,10 @@ function tendonsEnAlerte() {
   }
   if (etat.seanceActive) {
     for (j = 0; j < etat.seanceActive.exercices.length; j++) { noter(etat.seanceActive.exercices[j]); }
+  }
+  var recurrentes = zonesRaideurRecurrente();
+  for (var rz = 0; rz < recurrentes.length; rz++) {
+    if (TENDONS_CHARGE.indexOf(recurrentes[rz].zone) !== -1) { alertes[recurrentes[rz].zone] = true; }
   }
   return Object.keys(alertes);
 }
