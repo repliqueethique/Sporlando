@@ -132,9 +132,30 @@ function passerEtapeTendonsSuivante() {
 
 function terminerSeanceTendons() {
   etatSeanceTendons.enCours = false;
+  var jour = obtenirDateJourReference();
   if (!etat.tendonsFaits) { etat.tendonsFaits = {}; }
-  etat.tendonsFaits[obtenirDateJourReference()] = true;
+  etat.tendonsFaits[jour] = true;
+
+  var dureeMinutes = Math.max(1, Math.round((SEANCE_TENDONS.dureeEstimeeMin || 10)));
+  var poids = (etat.profil && etat.profil.poidsCorporel) ? etat.profil.poidsCorporel : 75;
+  var calories = (3.0 * 3.5 * poids / 200) * dureeMinutes;
+
+  etat.agenda.push({
+    id: genererId(),
+    date: jour,
+    seanceId: null,
+    type: 'tendons',
+    nomSeance: SEANCE_TENDONS.titre,
+    statut: 'termine',
+    dureeMinutes: dureeMinutes,
+    caloriesEstimees: calories,
+    decharge: false,
+    resultat: { date: jour, exercices: [] }
+  });
+
   sauvegarderEtat();
+  if (typeof rendreHistoriqueSeances === 'function') { rendreHistoriqueSeances(); }
+  if (typeof rendreCalendrier === 'function') { rendreCalendrier(); }
   afficherToast('Séance tendons terminée !');
   allerVersPage('seance');
 }
