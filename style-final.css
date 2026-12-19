@@ -1158,3 +1158,45 @@
 }
 
 .exo-alerte-tendon { color: var(--couleur-alerte); font-size: 13px; }
+
+/* Alignement visuel du bouton d'échauffement sur RER / Douleur / Style */
+.btn-action-echauffement {
+  position: relative;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--couleur-bordure);
+  border-radius: 13px;
+  background: var(--couleur-carte-creux);
+  color: var(--couleur-avertissement);
+  font-size: 18px;
+  line-height: 1;
+  transition: transform .2s cubic-bezier(.34,1.56,.64,1), border-color .2s ease, background .2s ease;
+}
+.btn-action-echauffement:active {
+  transform: scale(.9);
+  border-color: var(--couleur-avertissement);
+}
+.btn-action-echauffement.btn-champ-actif,
+.btn-action-echauffement[aria-pressed="true"] {
+  border-color: var(--couleur-avertissement);
+  background: rgba(224, 167, 61, 0.14);
+}
+.btn-action-echauffement .btn-champ-val {
+  background: var(--couleur-avertissement);
+  color: #0B1114;
+}
+
+:root[data-theme="cyberpunk"] .btn-action-echauffement {
+  border: 1px solid rgba(0, 240, 255, .55);
+  border-radius: 4px;
+  background-image:
+    linear-gradient(180deg, rgba(210,240,255,.15), transparent 45%),
+    repeating-linear-gradient(100deg, transparent 0 3px, rgba(255,255,255,.035) 3px 4px),
+    linear-gradient(145deg, #364254, #131b29 65%, #0b101a);
+  box-shadow: inset 0 1px rgba(255,255,255,.2), 0 2px 0 #05080e, 0 0 8px rgba(0,240,255,.12);
+}
