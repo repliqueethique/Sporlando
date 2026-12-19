@@ -2532,6 +2532,17 @@ main::after {
   color: var(--couleur-avertissement);
 }
 .btn-action-echauffement:active { opacity: 0.7; }
+.btn-action-echauffement svg,
+.btn-action-echauffement .icone-echauffement {
+  display: block;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 
 .etat-combine-legende {
   display: flex;
