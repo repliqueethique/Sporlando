@@ -2851,6 +2851,26 @@ function voixDefinirRer(valeur) {
   afficherToast('🎤 RER ' + (niveau === 5 ? '5+' : niveau));
 }
 
+function voixDefinirDouleur(valeur) {
+  var pos = voixPositionEnCours();
+  var exIndex = pos ? pos.ex : (etat.seanceActive.exercices.length - 1);
+  if (exIndex < 0) { return; }
+  var niveau = Math.max(0, Math.min(10, valeur));
+  var ligne = etat.seanceActive.exercices[exIndex];
+  ligne.douleur = niveau;
+  if (!(niveau > 0)) { ligne.zoneDouleur = ''; }
+  sauvegarderEtat();
+  rendreExercicesActifs();
+  planifierFermetureChamp(exIndex, 'douleur');
+  afficherToast('🎤 Douleur ' + niveau);
+}
+
+function voixCliquer(selecteur, messageAbsent) {
+  var bouton = document.querySelector(selecteur);
+  if (!bouton) { afficherToast(messageAbsent); return; }
+  bouton.click();
+}
+
 /* Clique sur le bouton d'échauffement de l'exercice en cours (repéré par "chauff" dans son data-action) */
 function voixAjouterEchauffement() {
   var pos = voixPositionEnCours();
@@ -2927,9 +2947,14 @@ function traiterCommandeVocale(texte) {
   var mRer = t.match(/\b(?:r ?e ?r|rere|erre|erreur|air|ere) ?(\d+)/);
   var mPoids = t.match(/\bpoids (\d+)(?: virgule (\d+))?/);
   var mReps = t.match(/\brep\w* (\d+)/);
+  var mDouleur = t.match(/\bdouleur (\d+)/);
 
   if (t.indexOf('desactiv') !== -1) { action = 'desactive'; }
   else if (mRer) { action = 'rer'; }
+  else if (mDouleur) { action = 'douleur'; }
+  else if (/\bpause\b/.test(t)) { action = 'pause'; }
+  else if (/\brampe\b/.test(t)) { action = 'rampe'; }
+  else if (/\bprogression\b/.test(t)) { action = 'progression'; }
   else if (mPoids) { action = 'poids='; }
   else if (mReps) { action = 'reps='; }
   else if (/serie.*plus|plus.*serie/.test(t)) { action = 'serie+'; }
@@ -2955,6 +2980,14 @@ function traiterCommandeVocale(texte) {
   var confirmationFinOuverte = voixFinDemandeeMs && (maintenant - voixFinDemandeeMs) < 15000 && document.querySelector('[data-action="confirmation-valider"]');
 
   if (action === 'rer') { voixDefinirRer(parseInt(mRer[1], 10)); return; }
+  if (action === 'douleur') { voixDefinirDouleur(parseInt(mDouleur[1], 10)); return; }
+  if (action === 'pause') {
+    if (compteARebours.actif) { basculerPauseCompteARebours(); afficherToast('🎤 Minuteur ' + (compteARebours.enPause ? 'en pause' : 'relancé')); }
+    else { afficherToast('Aucun minuteur en cours.'); }
+    return;
+  }
+  if (action === 'rampe') { voixCliquer('[data-action="ajouter-rampe"]', 'Aucune rampe d\'échauffement proposée.'); return; }
+  if (action === 'progression') { voixCliquer('.sx-hero .sx-suggestion', 'Aucune suggestion de progression.'); return; }
   if (action === 'poids=') { voixDefinirSerie('poids', parseFloat(mPoids[1] + (mPoids[2] ? '.' + mPoids[2] : ''))); return; }
   if (action === 'reps=') { voixDefinirSerie('reps', parseInt(mReps[1], 10)); return; }
   if (action === 'serie+') { voixAjouterSerie(); return; }
