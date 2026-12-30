@@ -903,11 +903,25 @@ function htmlVitre() {
 /* le paysage est glissé dans la carte « Ressenti du jour », derrière le contenu */
 function equiperEtat() {
   var carte = document.querySelector('#page-etat .ressenti-carte');
-  if (!carte || carte.querySelector('.nl-vitre-scene')) { return; }
+  if (!carte || carte.querySelector('.nl-fenetre')) { return; }
+  var mur = document.getElementById('zone-raideur');
+  var fenetre = document.createElement('div');
+  fenetre.className = 'nl-fenetre';
+  while (carte.firstChild && carte.firstChild !== mur) { fenetre.appendChild(carte.firstChild); }
+  carte.insertBefore(fenetre, mur);
   var d = document.createElement('div');
   d.className = 'nl-vitre-scene';
   d.innerHTML = htmlVitre();
-  carte.insertBefore(d, carte.firstChild);
+  fenetre.insertBefore(d, fenetre.firstChild);
+}
+
+function retirerFenetre() {
+  var fenetre = document.querySelector('#page-etat .nl-fenetre');
+  if (!fenetre) { return; }
+  var vitre = fenetre.querySelector('.nl-vitre-scene');
+  if (vitre) { fenetre.removeChild(vitre); }
+  while (fenetre.firstChild) { fenetre.parentNode.insertBefore(fenetre.firstChild, fenetre); }
+  fenetre.parentNode.removeChild(fenetre);
 }
 
 function construireScene() {
@@ -1146,7 +1160,7 @@ function poserReflet(el) {
 
 function passerReflets() {
   minuteurReflets = null;
-  if (!estNoel()) { return; }
+  if (!estNoel()) { racine.removeAttribute('data-nl-scene'); arreterReflets(); retirerFenetre(); return; }
   if (!document.hidden) {
     var els = document.querySelectorAll(CIBLES_REFLETS), vus = [], i, r, H = window.innerHeight;
     for (i = 0; i < els.length; i++) {
