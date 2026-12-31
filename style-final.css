@@ -1200,3 +1200,12 @@
     linear-gradient(145deg, #364254, #131b29 65%, #0b101a);
   box-shadow: inset 0 1px rgba(255,255,255,.2), 0 2px 0 #05080e, 0 0 8px rgba(0,240,255,.12);
 }
+
+/* Raideur : zones en 3 colonnes */
+.raideur-zones { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 0 -3px; }
+.raideur-zones .chip-rapide {
+  -webkit-flex: 0 0 calc(33.333% - 6px); flex: 0 0 calc(33.333% - 6px);
+  margin: 10px 3px 0;
+  padding: 9px 0;
+  text-align: center;
+}

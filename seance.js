@@ -605,26 +605,44 @@ function rendreRaideur() {
   var zone = document.getElementById('zone-raideur');
   if (!zone) { return; }
   var d = etat.ressentiQuotidien[obtenirDateJourReference()] || {};
-  var niveau = (d.raideur === undefined) ? null : d.raideur;
-  var h = '<label>Raideur au réveil</label><div class="douleur-chips">';
-  for (var n = 0; n < NIVEAUX_RAIDEUR.length; n++) {
-    h += '<button type="button" class="chip-rapide' + (n >= 2 ? ' chip-douleur-forte' : '') + (niveau === n ? ' chip-actif' : '') + '" data-action="choisir-raideur" data-valeur="' + n + '">' + NIVEAUX_RAIDEUR[n] + '</button>';
+  var niveau = d.raideur || 0;
+  var input = document.getElementById('champ-raideur');
+
+  /* construit une seule fois, pour ne pas couper le glissement du doigt */
+  if (!input) {
+    zone.innerHTML = '<label><span>Raideur au réveil</span><span id="valeur-raideur"></span></label>' +
+      '<div class="ressenti-slider-zone"><div class="ressenti-emoji-rond" id="rond-raideur"></div>' +
+      '<input type="range" min="0" max="3" step="1" id="champ-raideur"></div>' +
+      '<div class="raideur-zones" id="zones-raideur"></div>';
+    input = document.getElementById('champ-raideur');
+    input.addEventListener('input', function () { choisirRaideur(parseInt(this.value, 10)); }, false);
   }
-  h += '</div>';
+
+  var couleur = ['#4caf50', '#ffd700', '#ff8c00', '#e30000'][niveau];
+  var pct = niveau / 3 * 100;
+  input.value = niveau;
+  input.style.setProperty('--couleur-progression', couleur);
+  input.style.background = 'linear-gradient(to right, ' + couleur + ' ' + pct + '%, var(--ress-piste) ' + pct + '%)';
+
+  var rond = document.getElementById('rond-raideur');
+  rond.innerHTML = ['😌', '😕', '😣', '😫'][niveau];
+  rond.style.borderColor = couleur;
+  rond.style.setProperty('--couleur-progression', couleur);
+  document.getElementById('valeur-raideur').innerHTML = NIVEAUX_RAIDEUR[niveau];
+
+  var h = '';
   if (niveau > 0) {
-    h += '<div class="douleur-chips douleur-zones">';
     for (var z = 0; z < ZONES_TENDONS.length; z++) {
       h += '<button type="button" class="chip-rapide' + (d.raideurZone === ZONES_TENDONS[z] ? ' chip-actif' : '') + '" data-action="choisir-zone-raideur" data-zone="' + echapperHtml(ZONES_TENDONS[z]) + '">' + echapperHtml(ZONES_TENDONS[z]) + '</button>';
     }
-    h += '</div>';
   }
-  zone.innerHTML = h;
+  document.getElementById('zones-raideur').innerHTML = h;
 }
 
 function choisirRaideur(valeur) {
   var d = entreeRessentiJour();
-  if (d.raideur === valeur) { delete d.raideur; } else { d.raideur = valeur; }
-  if (!(d.raideur > 0)) { d.raideurZone = ''; }
+  d.raideur = valeur;
+  if (!(valeur > 0)) { d.raideurZone = ''; }
   sauvegarderEtat();
   rendreRaideur();
 }
